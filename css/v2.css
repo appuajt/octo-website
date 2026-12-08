@@ -281,8 +281,6 @@ a { color: inherit; }
 .band-dark { color: var(--textStaticLight); --v2Line: rgba(255, 255, 255, 0.3); }
 .band-dark .band-meta { background: rgba(255, 255, 255, 0.16); }
 .band-dark .fine { color: rgba(255, 255, 255, 0.72); }
-.band-dark .deck-count { color: var(--gLilac); }
-.band-dark .deck-count b { color: var(--textStaticLight); }
 
 /* Band cards: a grid of hover-reveal cards (after the hover reveal cards on 21st.dev). Hover or tab to a card:
    it steps forward, and the others step back, fade and soften. On tablets and phones they scroll sideways. */
@@ -450,7 +448,12 @@ a { color: inherit; }
 .pk-pin > * { grid-area: 1 / 1; }
 .pk-glow {
   position: absolute; inset: 0; z-index: -3; pointer-events: none;
-  background: radial-gradient(60% 46% at 50% 108%, rgba(255, 107, 166, 0.26) 0%, rgba(196, 138, 240, 0.22) 45%, rgba(196, 138, 240, 0) 100%);
+  background: radial-gradient(64% 50% at 50% 78%, rgba(255, 107, 166, 0.2) 0%, rgba(196, 138, 240, 0.18) 45%, rgba(196, 138, 240, 0) 100%);
+}
+/* The glow and rings fade out before the pin's edges, so the section melts into the page above and below */
+.pk-glow, .pk-rings {
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 14%, #000 58%, transparent 96%);
+  mask-image: linear-gradient(to bottom, transparent 0%, #000 14%, #000 58%, transparent 96%);
 }
 /* Soft, wide radial blends rather than a CSS blur, so it stays cheap while it moves */
 .pk-aurora {
@@ -493,37 +496,8 @@ a { color: inherit; }
   box-shadow: 0 18px 40px rgba(76, 20, 131, 0.16), 0 2px 6px rgba(76, 20, 131, 0.08), inset 0 0 0 1px rgba(196, 138, 240, 0.4);
 }
 .pk-pill span { position: absolute; left: 50%; top: 50%; white-space: nowrap; transform: translate(-50%, -50%); }
-.pk-pill .pk-last { background: linear-gradient(90deg, var(--octoPink) 0%, var(--gViolet) 55%, var(--octoDeepPurple) 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
-/* The three ways households lose out: a deck of cards, fanned out on both sides, that you drag through */
 .problem { overflow-x: clip; }
-.deck { position: relative; margin: 8vh auto 0; width: min(420px, 82vw); height: clamp(250px, 34vh, 300px); touch-action: pan-y; cursor: grab; user-select: none; -webkit-user-select: none; }
-.deck.is-drag { cursor: grabbing; }
-.deck:focus-visible { outline: 2px solid var(--gGrape); outline-offset: 16px; border-radius: var(--radius7xl); }
-.deck-cards { position: absolute; inset: 0; list-style: none; margin: 0; padding: 0; }
-.card {
-  position: absolute; inset: 0; border-radius: var(--radius7xl); overflow: hidden; transform-origin: 50% 85%;
-  display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 14px 8% 22px; text-align: center;
-  box-shadow: 0 24px 50px rgba(34, 4, 66, 0.16), inset 0 0 0 1px rgba(255, 255, 255, 0.7); will-change: transform, opacity;
-}
-.card-0 { background: radial-gradient(140% 100% at 50% 18%, #ffffff 0%, var(--gMist) 45%, var(--gLav) 100%); }
-.card-1 { background: radial-gradient(140% 100% at 50% 18%, #ffffff 0%, var(--gLav) 50%, var(--gLilac) 100%); }
-.card-2 { background: radial-gradient(140% 100% at 50% 18%, var(--gMist) 0%, var(--gLilac) 55%, var(--gOrchid) 100%); }
-.card-art { flex: 1 1 0; min-height: 0; width: 100%; }
-.card-art video { display: block; width: 100%; height: 100%; object-fit: contain; pointer-events: none; transform: scale(1.35); }
-.card-title { font-size: clamp(20px, 2vw, 26px); line-height: 1.12; font-weight: var(--typefaceWeightSemibold); letter-spacing: -0.02em; color: var(--gNight); }
-.card p { max-width: 28ch; color: var(--gAubergine); }
-.deck-ctrl { display: flex; justify-content: center; align-items: center; gap: 16px; margin-top: 32px; }
-.deck-btn {
-  width: 48px; height: 48px; border: 0; border-radius: 50%; background: var(--surfaceStaticWhite); box-shadow: var(--shadowXs);
-  color: var(--gPlum); font: inherit; font-size: 20px; cursor: pointer;
-  transition: background-color var(--durSmall) var(--easeOut), transform var(--durSmall) var(--easeOut);
-}
-@media (hover: hover) { .deck-btn:hover { background: var(--gLav); } }
-.deck-btn:active { transform: scale(0.95); }
-.deck-btn:focus-visible { outline: 2px solid var(--gGrape); outline-offset: 2px; }
-.deck-count { min-width: 64px; text-align: center; color: var(--gPlum); font-variant-numeric: tabular-nums; }
-.deck-count b { font-weight: inherit; color: var(--gNight); }
-.deck-hint { margin-top: 8px; text-align: center; color: var(--textSecondary); }
+.pk-pill .pk-last { background: linear-gradient(90deg, var(--octoPink) 0%, var(--gViolet) 55%, var(--octoDeepPurple) 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
 .gap-line { max-width: 900px; margin: 12vh auto 0; text-align: center; opacity: 0; transform: translateY(24px); transition: opacity var(--durMajor) var(--easeOut), transform var(--durMajor) var(--easeOut); }
 .gap-line.is-in { opacity: 1; transform: none; }
 .gap-line b { font-weight: inherit; color: var(--gGrape); }
@@ -747,7 +721,6 @@ html.has-cursor, html.has-cursor * { cursor: none; }
   .band-main { flex-direction: column-reverse; align-items: flex-start; gap: 8px; }
   .band-art { width: 112px; }
   .fit-list { grid-template-columns: 1fr; }
-  .card p { font-size: 14px; line-height: 20px; }
   /* On phones the strips stack: closed ones are short bands with the name across */
   .strips { flex-direction: column; height: auto; --open: 100%; }
   .strip { flex: 0 0 72px; transition: flex-basis var(--durMedium) var(--easeInOut); }
@@ -770,7 +743,7 @@ html.has-cursor, html.has-cursor * { cursor: none; }
   .gf-tilt { transform: none; }
   .scrub-track, .scrub-input::-webkit-slider-thumb { transition: none; }
   .scrub-input::-moz-range-thumb { transition: none; }
-  .pill, .cursor i, .hud-sound, .hud-play, .deck-btn, .say-pause, .strip, .strip-v, .strip-body, .strip-code, .strip-art, .strip-art video, .strip-img, .strip-scrim, .pack-card, .pack-art, .fcard { transition: none; }
+  .pill, .cursor i, .hud-sound, .hud-play, .say-pause, .strip, .strip-v, .strip-body, .strip-code, .strip-art, .strip-art video, .strip-img, .strip-scrim, .pack-card, .pack-art, .fcard { transition: none; }
   .ticker-track { animation: none; }
   .trail-card { animation: none; display: none; }
   .hat-core img.is-pop { animation: none; }

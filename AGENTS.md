@@ -35,7 +35,7 @@ The simple Python server can't send part of a file. That is why the video and cl
 | `css/v2.css` | All the layout and component styles for both pages. The gradient palette (`--gMist` … `--gNight`) is at the top. |
 | `js/content.js` | All the words and data: `window.OCTO` (story, pains, jobs, timeline, landscape, compare, hats…), `window.OCTO.v2` (hero, bands) and `window.OCTO.trivia` (the fact cards) |
 | `js/common.js` | The parts both pages share, exposed as `window.OctoKit`: helpers, cursor, eased wheel scrolling, snapping, reveal-on-view, pill highlighting, falling Octos in the footer, clip loading, and the frame loop |
-| `js/main.js` | Story page behaviour: Hello, intro video (play, pause, sound, timeline), the scroll-driven problem sequence and card deck, "Keeps track of" line, bands and carousels, top snap points |
+| `js/main.js` | Story page behaviour: Hello, intro video (play, pause, sound, timeline), the scroll-driven problem sequence, "Keeps track of" line, bands and carousels, top snap points |
 | `js/folders.js` | Story page: the three glass folders in Where this goes |
 | `js/trivia.js` | Trivia page behaviour: fact cards, agent strips, household cards, ring of hats |
 | `assets/` | Images and clips (see below) |
@@ -71,7 +71,7 @@ K.start();                                   // call once, after building the pa
 
 ## Rules to follow
 
-1. **Bump the cache version after every CSS or JS change.** Every `<link>` and `<script>` in both HTML files ends in `?v=20261210p`. Change it in both files, for example to `20261210q`, *after* the edits are made. Otherwise browsers keep showing the old files.
+1. **Bump the cache version after every CSS or JS change.** Every `<link>` and `<script>` in both HTML files ends in `?v=20261210r`. Change it in both files, for example to `20261210s`, *after* the edits are made. Otherwise browsers keep showing the old files.
 2. **Use the ACKO design system:**
    - Use tokens from `css/tokens.css` (`--radius*`, `--shadowXs/M/L`, `--dur*`, `--ease*`, `--text*`, `--surface*`), plus the palette at the top of `v2.css`. Don't add new hard-coded colours unless you have to.
    - Type uses the `acko-text-*` classes, such as `acko-text-display-lg`, `acko-text-heading-2xl`, `acko-text-body-lg-regular` and `acko-text-label-md-medium`.

@@ -671,63 +671,6 @@
     }
   }
 
-  /* ═════════════════ The problem ═════════════════ */
-  /* The three ways households lose out: a deck of cards you drag through, like the cards effect in
-     Skiper UI's skiper48 (Swiper). The front card follows your pointer; the others fan out on each side.
-     It loops, and the front card's Octo moves. */
-  const PAIN_CHARS = ["sleep", "discover", "rain"];
-  const deck = $(".deck"), deckList = $(".deck-cards"), painN = $("[data-pain-n]");
-  deckList.innerHTML = D.pains.map(([, t, b], i) => `<li class="card card-${i}">
-      <div class="card-art"><video muted loop playsinline preload="none" poster="${C(`m-${PAIN_CHARS[i]}`)}"><source src="assets/char/clips/octo-moment-${PAIN_CHARS[i]}.webm" type="video/webm" /></video></div>
-      <span class="card-title">${t}</span><p class="acko-text-body-md-regular">${b}</p></li>`).join("");
-  const cards = $$(".card", deck), NC = cards.length, cardVids = cards.map((c) => $("video", c));
-  let dPos = 0, dTarget = 0, dDir = 1, dDrag = null, dCur = -1, deckOn = false;
-  const wrapO = (v) => { let o = ((v % NC) + NC) % NC; if (o >= NC / 2) o -= NC; return o; };
-  const playCard = () => cardVids.forEach((v, i) => {
-    if (deckOn && i === dCur && !reduced) { const pr = v.play(); if (pr) pr.catch(() => {}); } else v.pause();
-  });
-  function drawDeck() {
-    const W = deck.clientWidth || 1;
-    const goal = dTarget - (dDrag ? dDrag.dx / (W * 1.1) : 0);
-    dPos = reduced || dDrag ? goal : lerp(dPos, goal, 0.14);
-    if (Math.abs(dPos - goal) < 0.001) dPos = goal;
-    cards.forEach((el, i) => {
-      const o = wrapO(i - dPos), a = Math.abs(o);
-      /* The card leaving the front swings out to its side before it settles behind */
-      const swing = a < 1 && Math.sign(o) === -dDir ? Math.sin(a * Math.PI) * Math.sign(o) : 0;
-      const x = o * (narrow() ? 11 : 16) + swing * 40, rot = o * 5 + swing * 9, sc = 1 - Math.min(a, 1.5) * 0.08;
-      el.style.transform = `translateX(${x.toFixed(2)}%) rotate(${rot.toFixed(2)}deg) scale(${sc.toFixed(3)})`;
-      el.style.zIndex = String(100 - Math.round(a * 10) + (swing && a < 0.5 ? 5 : 0));
-      el.style.opacity = String(1 - range(a, 1.15, 1.5));
-      el.style.filter = a > 0.02 ? `brightness(${(1 - Math.min(a, 1) * 0.05).toFixed(3)})` : "";
-    });
-    const cur = ((Math.round(dPos) % NC) + NC) % NC;
-    if (cur !== dCur) { dCur = cur; painN.textContent = String(cur + 1).padStart(2, "0"); playCard(); }
-  }
-  const goCard = (d) => { dDir = d; dTarget += d; };
-  deck.addEventListener("pointerdown", (e) => {
-    if (e.button !== 0) return;
-    dDrag = { x0: e.clientX, dx: 0, t0: performance.now() };
-    deck.setPointerCapture(e.pointerId); deck.classList.add("is-drag");
-  });
-  deck.addEventListener("pointermove", (e) => {
-    if (!dDrag) return;
-    dDrag.dx = e.clientX - dDrag.x0;
-    if (Math.abs(dDrag.dx) > 2) dDir = dDrag.dx < 0 ? 1 : -1;
-  });
-  const endDrag = () => {
-    if (!dDrag) return;
-    const W = deck.clientWidth || 1, shift = dDrag.dx / W, v = dDrag.dx / Math.max(1, performance.now() - dDrag.t0);
-    dPos = dTarget - dDrag.dx / (W * 1.1);
-    if (shift < -0.18 || v < -0.6) dTarget += 1; else if (shift > 0.18 || v > 0.6) dTarget -= 1;
-    dDrag = null; deck.classList.remove("is-drag");
-  };
-  deck.addEventListener("pointerup", endDrag); deck.addEventListener("pointercancel", endDrag);
-  deck.addEventListener("keydown", (e) => {
-    if (e.key === "ArrowRight") { e.preventDefault(); goCard(1); } else if (e.key === "ArrowLeft") { e.preventDefault(); goCard(-1); }
-  });
-  $$("[data-deck]").forEach((b) => b.addEventListener("click", () => goCard(Number(b.dataset.deck))));
-
   /* ═════════════════ Where this goes ═════════════════ */
   /* The three stages are glass folders, built in js/folders.js */
 
@@ -747,9 +690,6 @@
     if (inView(hello)) drawHello(secP(hello).p, t); else playTiles(false);
     const ip = secP(intro);
     if (inView(intro) || wantPlay) drawIntro(ip.p, ip.r);
-    const dv = inView(deck);
-    if (dv !== deckOn) { deckOn = dv; playCard(); }
-    if (dv) drawDeck();
     if (!reduced && inView(pk)) drawProblem(secP(pk).p);
     if (inView(stack)) drawBands();
     SAYS.forEach((sy) => { const v = inView(sy.wrap); if (v !== sy.on) { sy.on = v; playSay(sy); } if (v) drawSay(sy, dt); });
