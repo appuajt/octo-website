@@ -639,18 +639,6 @@
   budgetUpdate();
 
   /* ═════════════════ The problem ═════════════════ */
-  /* The two figures count up when they come into view */
-  const figNums = $$("[data-to]");
-  if (!reduced) figNums.forEach((n) => { n.textContent = "₹0"; });
-  function countUp() {
-    const t0 = performance.now();
-    const step = (t) => {
-      const k = reduced ? 1 : easeOut(clamp((t - t0) / 1400));
-      figNums.forEach((n) => { n.textContent = inr(Math.round((+n.dataset.to * k) / 100) * 100); });
-      if (k < 1) requestAnimationFrame(step);
-    };
-    requestAnimationFrame(step);
-  }
   /* The three ways households lose out: a deck of cards you drag through, like the cards effect in
      Skiper UI's skiper48 (Swiper). The front card follows your pointer; the others fan out on each side.
      It loops, and the front card's Octo moves. */
@@ -720,15 +708,6 @@
     Math.round(docTop(intro) + 0.38 * (intro.offsetHeight - vh)), /* the video frame, fully open */
     Math.round(docTop(problemSec)), /* the next section, with the video scrolled away */
   ];
-
-  /* The figures count up when they come into view, once a snap move has landed */
-  const figIO = new IntersectionObserver((es) => es.forEach((e) => {
-    if (!e.isIntersecting) return;
-    figIO.unobserve(e.target);
-    const go = () => (snap.tween ? requestAnimationFrame(go) : setTimeout(countUp, 150));
-    go();
-  }), { rootMargin: "0px 0px -12% 0px" });
-  $$(".figure").forEach((el) => figIO.observe(el));
 
   /* ═════════════════ Each frame ═════════════════ */
   K.frame((t, dt) => {

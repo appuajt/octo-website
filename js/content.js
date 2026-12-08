@@ -34,7 +34,7 @@ window.OCTO = {
     {
       id: "what",
       eyebrow: "What Octo does",
-      title: "Your personal insurance agent, inside the ACKO app",
+      title: "Your personal assistant, inside the ACKO app",
       body: "Octo knows your household, keeps track of what's due, and handles each yearly transaction on time, so you don't have to.",
       say: "I advise, act, advocate and remember.",
       pose: ["exp-thinking", "cos-work", "act-point", "cos-study"],

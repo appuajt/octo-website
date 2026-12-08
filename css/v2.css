@@ -115,7 +115,6 @@ a { color: inherit; }
 }
 .meet-l1 { font-size: clamp(64px, 12vw, 196px); line-height: 0.92; font-weight: var(--typefaceWeightSemibold); letter-spacing: -0.045em; white-space: nowrap; }
 .meet-outline { color: var(--gGrape); }
-.meet-l2 { margin-top: 0.4em; font-size: clamp(22px, 3.4vw, 52px); line-height: 1.1; font-weight: var(--typefaceWeightSemibold); letter-spacing: -0.02em; color: var(--gGrape); }
 .meet-top { position: absolute; left: 4vw; right: 4vw; top: 80px; z-index: 2; display: flex; justify-content: space-between; color: var(--gAubergine); opacity: 0; }
 .meet-side { position: absolute; left: 4vw; bottom: 5vh; z-index: 2; max-width: 420px; color: var(--gAubergine); opacity: 0; }
 .meet-hint { position: absolute; right: 4vw; bottom: 5vh; z-index: 2; padding: 8px 16px; border-radius: var(--radiusFull); background: var(--surfaceStaticWhite); box-shadow: var(--shadowXs); color: var(--gPlum); opacity: 0; }
@@ -259,9 +258,10 @@ a { color: inherit; }
   border-radius: var(--radius7xl) var(--radius7xl) 0 0; box-shadow: 0 -24px 48px rgba(8, 1, 17, 0.18);
 }
 .band-0 { background: linear-gradient(170deg, #ffffff 0%, var(--gMist) 55%, var(--gLav) 100%); }
-.band-1 { background: linear-gradient(170deg, var(--gMist) 0%, var(--gLilac) 65%, var(--gOrchid) 100%); }
-.band-2 { background: linear-gradient(170deg, var(--gLilac) 0%, var(--gOrchid) 55%, var(--gViolet) 100%); } /* lighter, with dark text */
-.band-3 { background: radial-gradient(70% 60% at 85% 20%, rgba(255, 255, 255, 0.7) 0%, rgba(255, 255, 255, 0) 100%), linear-gradient(170deg, var(--gMist) 0%, var(--gLav) 50%, var(--gLilac) 100%); } /* light, with dark text */
+/* All four bands are kept as light as possible: near white into the palest lilacs, with dark text */
+.band-1 { background: linear-gradient(170deg, #ffffff 0%, var(--gMist) 60%, #efe4f6 100%); }
+.band-2 { background: linear-gradient(170deg, #fbf8fd 0%, var(--gMist) 50%, var(--gLav) 100%); }
+.band-3 { background: radial-gradient(70% 60% at 85% 20%, rgba(255, 255, 255, 0.7) 0%, rgba(255, 255, 255, 0) 100%), linear-gradient(170deg, #ffffff 0%, var(--gMist) 45%, #ece0f4 100%); }
 .band-head { display: flex; align-items: center; gap: 20px; flex-wrap: wrap; }
 .band-lead { color: var(--gGrape); }
 .band-dark .band-lead { color: var(--gLilac); }
@@ -420,14 +420,10 @@ a { color: inherit; }
 
 /* ═════════ The problem ═════════ */
 .problem { margin-top: -100vh; padding: 16vh 4vw 12vh; } /* sits under the video and rises as it closes; shown once the close starts (main.js) */
-.figure {
-  margin: 8vh auto 0; max-width: 1200px; text-align: center; color: var(--gNight);
-  font-size: clamp(56px, 9.5vw, 168px); line-height: 1; font-weight: var(--typefaceWeightSemibold); letter-spacing: -0.04em;
-  font-variant-numeric: tabular-nums;
-}
-.fig-num { background: linear-gradient(90deg, var(--gPlum), var(--gGrape) 55%, var(--gViolet)); -webkit-background-clip: text; background-clip: text; color: transparent; }
-.fig-to { font-size: 0.42em; letter-spacing: -0.02em; color: var(--gNight); vertical-align: middle; }
-.figure-label { text-align: center; margin: 24px auto 0; max-width: 640px; }
+/* The heading: "The problem" over the missing human agent */
+.problem-head { max-width: 900px; gap: 16px; }
+.problem-line { color: var(--gNight); }
+.problem-line b { font-weight: inherit; color: var(--gGrape); }
 /* The three ways households lose out: a deck of cards, fanned out on both sides, that you drag through */
 .problem { overflow-x: clip; }
 .deck { position: relative; margin: 8vh auto 0; width: min(420px, 82vw); height: clamp(250px, 34vh, 300px); touch-action: pan-y; cursor: grab; user-select: none; -webkit-user-select: none; }
@@ -461,7 +457,6 @@ a { color: inherit; }
 .gap-line { max-width: 900px; margin: 12vh auto 0; text-align: center; opacity: 0; transform: translateY(24px); transition: opacity var(--durMajor) var(--easeOut), transform var(--durMajor) var(--easeOut); }
 .gap-line.is-in { opacity: 1; transform: none; }
 .gap-line b { font-weight: inherit; color: var(--gGrape); }
-.gap-lead { margin-top: 0; margin-bottom: 4vh; }
 
 /* ═════════ Where this goes ═════════ */
 .future { padding: 14vh 4vw 14vh; overflow-x: clip; }
