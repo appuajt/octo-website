@@ -114,13 +114,13 @@
   const C = (n) => `assets/char/${n}.webp`;
   /* x, y: tile centre as a share of the screen; s: size as a share of the short side; d: parallax depth */
   const TILES = [
-    { clip: "octo-moment-camera", still: "m-camera", bg: "#f4edf8", desk: [0.12, 0.27, 0.29], phone: [0.22, 0.25, 0.36], d: 0.6 },
-    { clip: "octo-costume-car-insurance", still: "c-car-insurance", bg: "#dab9f2", desk: [0.4, 0.17, 0.29], phone: [0.76, 0.26, 0.34], d: 1 },
-    { clip: "octo-moment-idea", still: "m-idea", bg: "#ffffff", desk: [0.63, 0.22, 0.29], phone: [0.5, 0.36, 0.26], d: 0.4 },
-    { clip: "octo-costume-doctor-health", still: "c-doctor-health", bg: "#e8d9f0", desk: [0.87, 0.2, 0.29], phone: null, d: 0.8 },
-    { clip: "octo-moment-celebrate", still: "m-celebrate", bg: "#c48af0", desk: [0.22, 0.77, 0.27], phone: [0.24, 0.72, 0.36], d: 0.9 },
-    { clip: "octo-costume-policy-advisor", still: "c-policy-advisor", bg: "#ffffff", desk: [0.47, 0.82, 0.26], phone: null, d: 0.5 },
-    { clip: "octo-moment-travel", still: "m-travel", bg: "#e8d9f0", desk: [0.78, 0.77, 0.29], phone: [0.76, 0.74, 0.36], d: 0.7 },
+    { clip: "octo-moment-camera", still: "m-camera", bg: "#f4edf8", desk: [0.12, 0.27, 0.2], phone: [0.22, 0.25, 0.27], d: 0.6 },
+    { clip: "octo-costume-car-insurance", still: "c-car-insurance", bg: "#dab9f2", desk: [0.4, 0.17, 0.2], phone: [0.76, 0.26, 0.26], d: 1 },
+    { clip: "octo-moment-idea", still: "m-idea", bg: "#ffffff", desk: [0.63, 0.22, 0.2], phone: [0.5, 0.36, 0.2], d: 0.4 },
+    { clip: "octo-costume-doctor-health", still: "c-doctor-health", bg: "#e8d9f0", desk: [0.87, 0.2, 0.2], phone: null, d: 0.8 },
+    { clip: "octo-moment-celebrate", still: "m-celebrate", bg: "#c48af0", desk: [0.22, 0.77, 0.19], phone: [0.24, 0.72, 0.27], d: 0.9 },
+    { clip: "octo-costume-policy-advisor", still: "c-policy-advisor", bg: "#ffffff", desk: [0.47, 0.82, 0.18], phone: null, d: 0.5 },
+    { clip: "octo-moment-travel", still: "m-travel", bg: "#e8d9f0", desk: [0.78, 0.77, 0.2], phone: [0.76, 0.74, 0.27], d: 0.7 },
   ].map((o, i) => {
     const el = document.createElement("div");
     el.className = "tile";
@@ -247,9 +247,9 @@
      the film plays muted and the sound comes on with their first click, tap or key press. */
   const helloPin = $(".pin", hello), problemSec = $("#problem");
   const intro = $("#intro"), frame = $(".frame"), frameOrb = $(".frame-orb"), spinImg = $(".frame-spin .spin");
-  const frameSpin = $(".frame-spin"), video = $(".frame-video"), hud = $(".hud"), scrubBar = $(".scrub span");
+  const frameSpin = $(".frame-spin"), video = $(".frame-video"), hud = $(".hud"), scrubBox = $(".scrub"), scrubBar = $(".scrub-fill");
   const hudTime = $("[data-hud-time]"), hudStatus = $("[data-hud-status]"), introCopy = $(".intro-copy");
-  const soundBtn = $("[data-sound]"), floatBox = $(".float-letters");
+  const soundBtn = $("[data-sound]"), playBtn = $("[data-play]"), scrubIn = $("[data-scrub]"), floatBox = $(".float-letters");
   const floats = [..."OCTOFILM"].map((ch, i) => {
     const el = document.createElement("div");
     el.className = `fl fl-${i % 3}`;
@@ -257,7 +257,10 @@
     floatBox.appendChild(el);
     return { el, x: rr(0.06, 0.94), y: rr(0.55, 1.25), speed: rr(0.7, 1.6), h: rr(0.08, 0.16) };
   });
-  let videoReady = false, wantPlay = false;
+  /* wantPlay: the open frame fills the screen. userPaused: the visitor pressed Pause (or clicked the film);
+     scrolling doesn't restart it until they press Play, or leave the video and come back. */
+  let videoReady = false, wantPlay = false, userPaused = false;
+  const shouldPlay = () => wantPlay && !userPaused;
   const markVideo = () => {
     if (videoReady || !video.duration || !isFinite(video.duration)) return;
     videoReady = true; intro.classList.add("has-video"); hudStatus.textContent = "Intro video";
@@ -272,7 +275,7 @@
       if (e.target.closest && e.target.closest("[data-sound]")) return; /* the button handles itself */
       ["pointerdown", "keydown", "touchend"].forEach((t) => removeEventListener(t, on, true));
       soundArmed = false;
-      if (soundWanted && video.muted) { setSound(true); if (wantPlay) tryPlay(); }
+      if (soundWanted && video.muted) { setSound(true); if (shouldPlay()) tryPlay(); }
     };
     ["pointerdown", "keydown", "touchend"].forEach((t) => addEventListener(t, on, true));
   };
@@ -282,18 +285,79 @@
       if (video.muted) return;
       /* Sound blocked until the first click or key press: play muted for now */
       video.muted = true; showSound(false); armSound();
-      if (wantPlay) { const p2 = video.play(); if (p2) p2.catch(() => {}); }
+      if (shouldPlay()) { const p2 = video.play(); if (p2) p2.catch(() => {}); }
     });
   };
-  video.addEventListener("canplay", () => { if (wantPlay && video.paused) tryPlay(); });
+  video.addEventListener("canplay", () => { if (shouldPlay() && video.paused && !scrub.on) tryPlay(); });
   const fmt = (s) => `${String(Math.floor(s / 60)).padStart(2, "0")}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
   const showSound = (on) => {
     soundBtn.setAttribute("aria-pressed", String(on));
     soundBtn.querySelector("span").textContent = on ? "Sound on" : "Sound off";
   };
   const setSound = (on) => { video.muted = !on; showSound(on); };
-  soundBtn.addEventListener("click", () => { soundWanted = video.muted; setSound(soundWanted); if (video.paused && wantPlay) tryPlay(); });
+  soundBtn.addEventListener("click", () => { soundWanted = video.muted; setSound(soundWanted); if (video.paused && shouldPlay()) tryPlay(); });
   setSound(true);
+
+  /* Play / pause: the button, or a click on the film */
+  const showPlay = () => {
+    const paused = video.paused;
+    playBtn.classList.toggle("is-paused", paused);
+    playBtn.querySelector("span").textContent = paused ? "Play" : "Pause";
+  };
+  ["play", "pause", "ended"].forEach((t) => video.addEventListener(t, showPlay));
+  const togglePlay = () => {
+    if (video.paused) {
+      userPaused = false;
+      if (video.ended) video.currentTime = 0;
+      tryPlay();
+    } else { userPaused = true; video.pause(); }
+  };
+  playBtn.addEventListener("click", togglePlay);
+  video.addEventListener("click", togglePlay);
+  showPlay();
+  [playBtn, soundBtn, scrubIn].forEach((el) => { el.tabIndex = -1; }); /* reachable once the frame is open */
+
+  /* The timeline: drag, click or use the arrow keys to start the film from any point.
+     A drag pauses the film while it moves and carries on from the new point when you let go. */
+  const scrub = { on: false, resume: false, shown: -1 };
+  const scrubTo = () => {
+    if (!videoReady) return;
+    const t = (+scrubIn.value / 1000) * video.duration;
+    video.currentTime = Math.min(t, video.duration - 0.05);
+    scrubBar.style.transform = `scaleX(${(+scrubIn.value / 1000).toFixed(4)})`;
+    hudTime.textContent = `${fmt(t)} / ${fmt(video.duration)}`;
+  };
+  scrubIn.addEventListener("pointerdown", () => {
+    scrub.on = true; scrub.resume = !video.paused; scrubBox.classList.add("is-drag");
+    if (scrub.resume) video.pause();
+  });
+  const scrubEnd = () => {
+    if (!scrub.on) return;
+    scrub.on = false; scrubBox.classList.remove("is-drag");
+    if (scrub.resume && shouldPlay()) tryPlay();
+  };
+  scrubIn.addEventListener("input", scrubTo);
+  scrubIn.addEventListener("change", scrubEnd);
+  scrubIn.addEventListener("pointerup", scrubEnd);
+  scrubIn.addEventListener("pointercancel", scrubEnd);
+  /* The film is fetched whole once the page has loaded, then played from memory. That way the timeline
+     can jump anywhere even on a simple local server that can't send part of a file. If the fetch fails,
+     the browser streams it as usual. */
+  addEventListener("load", () => {
+    const source = video.querySelector("source");
+    if (!source) return;
+    fetch(source.getAttribute("src")).then((res) => (res.ok ? res.blob() : null)).then((blob) => {
+      if (!blob) { video.preload = "auto"; return; }
+      const at = video.currentTime, playing = !video.paused;
+      video.addEventListener("loadedmetadata", () => {
+        if (at) video.currentTime = at;
+        if (playing && shouldPlay()) tryPlay();
+      }, { once: true });
+      source.remove();
+      video.src = URL.createObjectURL(blob);
+      video.preload = "auto";
+    }).catch(() => { video.preload = "auto"; });
+  });
   let lastSpin = -1;
 
   function drawIntro(p, r) {
@@ -310,19 +374,31 @@
     frame.style.clipPath = `inset(${T.toFixed(1)}px ${R.toFixed(1)}px ${B.toFixed(1)}px ${L.toFixed(1)}px round ${rad.toFixed(1)}px)`;
     frameOrb.style.setProperty("--orbR", `${(Math.max(vw - 2 * L, vh - T - B) / 2).toFixed(1)}px`);
     frameOrb.style.opacity = String(1 - range(g, 0.15, 0.7));
-    hud.style.opacity = scrubBar.parentElement.style.opacity = String(range(g, 0.85, 1));
-    hud.style.pointerEvents = g > 0.85 ? "auto" : "none";
+    hud.style.opacity = scrubBox.style.opacity = String(range(g, 0.85, 1));
+    const live = g > 0.85 ? "auto" : "none";
+    if (hud.style.pointerEvents !== live) {
+      hud.style.pointerEvents = scrubBox.style.pointerEvents = video.style.pointerEvents = live;
+      video.classList.toggle("is-tappable", live === "auto");
+      /* Keep the controls out of the tab order while the frame is closed */
+      [playBtn, soundBtn, scrubIn].forEach((el) => { el.tabIndex = live === "auto" ? 0 : -1; });
+    }
     /* Play while the open frame fills most of the screen; pause once it scrolls away */
     const want = videoReady && g > 0.9 && r.top < vh * 0.35 && r.bottom > vh * 0.65 && !snap.tween; /* starts once a snap move has landed, so it can't stall the move */
     if (want !== wantPlay) {
       wantPlay = want;
-      if (want) { if (video.ended) video.currentTime = 0; tryPlay(); }
-      else video.pause();
+      if (want) { if (video.ended) video.currentTime = 0; if (!userPaused) tryPlay(); }
+      else { video.pause(); userPaused = false; } /* coming back plays it again */
     }
     if (videoReady) {
       video.style.opacity = String(range(g, 0.6, 1));
-      scrubBar.style.transform = `scaleX(${(video.currentTime / video.duration).toFixed(4)})`;
-      hudTime.textContent = `${fmt(video.currentTime)} / ${fmt(video.duration)}`;
+      if (!scrub.on) {
+        const k = video.currentTime / video.duration;
+        scrubBar.style.transform = `scaleX(${k.toFixed(4)})`;
+        hudTime.textContent = `${fmt(video.currentTime)} / ${fmt(video.duration)}`;
+        scrubIn.value = String(Math.round(k * 1000));
+      }
+      const sec = Math.floor(video.currentTime);
+      if (sec !== scrub.shown) { scrub.shown = sec; scrubIn.setAttribute("aria-valuetext", `${fmt(video.currentTime)} of ${fmt(video.duration)}`); }
     } else {
       const idx = Math.floor(range(p, 0.05, 1) * 32) % 8;
       if (idx !== lastSpin) { spinImg.src = A(`spin-${idx}`); lastSpin = idx; }
@@ -332,9 +408,9 @@
   }
 
   /* ═════════════════ 3 · What: one changing line ═════════════════
-     "Keeps track of ___" and "Built to ___": every 5 seconds the word rolls to the next one and Octo
+     "Keeps track of ___" and "Built to ___": every 3 seconds the word rolls to the next one and Octo
      changes costume to match. It loops, runs only while on screen, and has a pause button. */
-  const SAY_HOLD = 5, SAY_ROLL = 0.8; /* seconds on each word, seconds for the roll */
+  const SAY_HOLD = 3, SAY_ROLL = 0.8; /* a new word every 3 seconds (the roll is part of that), seconds for the roll */
   const CLIP = (c) => `assets/char/clips/octo-${c.startsWith("c-") ? "costume" : "moment"}-${c.slice(2)}.webm`;
   const TRACK_CHARS = {
     "Health insurance": "c-health-claims", "Car insurance": "c-car-insurance", "Life insurance": "c-life-insurance",
@@ -742,11 +818,12 @@
   });
   openStrip(strips.length - 1);
   $("[data-fine-rings]").textContent = `${D.timelineNote.replace(".", "")}. ${D.landscapeNote} Agent images belong to their makers.`;
-  /* Picture cards: an Octo for each point (cosy at home, the advisor, the box that keeps it all, at work, a hug) */
-  const PACK_CHARS = { Focus: "m-care", Control: "c-policy-advisor", Memory: "m-peek", Interface: "m-work", Access: "m-hug" };
+  /* Picture cards: a 3D icon for each point (a home, a shield with a tick, a folder with a calendar,
+     a speech bubble with a checklist, a phone with the app). Rendered on white; the card blends the white away. */
+  const PACK_ICONS = { Focus: "focus", Control: "control", Memory: "memory", Interface: "interface", Access: "access" };
   $(".packs").innerHTML = D.compare.map(([k2, other, us], i) => `<li class="pack pack-${i}">
       <div class="pack-card" tabindex="0">
-        <span class="pack-pic"><img class="pack-art" src="${C(PACK_CHARS[k2] || "m-idea")}" alt="" width="360" height="360" loading="lazy" /></span>
+        <span class="pack-pic"><img class="pack-art" src="assets/icons/${PACK_ICONS[k2] || "focus"}.webp" alt="" width="560" height="560" loading="lazy" /></span>
         <span class="pack-num acko-text-label-sm-medium" aria-hidden="true">0${i + 1}</span>
         <span class="pack-text">
           <span class="pack-key acko-text-label-md-medium">${k2}</span>

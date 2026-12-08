@@ -8,8 +8,8 @@
   <meta name="description" content="Meet Octo, the personal insurance agent inside the ACKO app. ACKATHON 2026." />
   <link rel="icon" href="assets/exp-happy.webp" />
   <link rel="preload" href="https://pub-c050457d48794d5bb9ffc2b4649de2c1.r2.dev/Euclid%20Font/EuclidCircularB-Semibold.otf" as="font" type="font/opentype" crossorigin />
-  <link rel="stylesheet" href="css/tokens.css?v=20261209a" />
-  <link rel="stylesheet" href="css/v2.css?v=20261209a" />
+  <link rel="stylesheet" href="css/tokens.css?v=20261210e" />
+  <link rel="stylesheet" href="css/v2.css?v=20261210e" />
 </head>
 <body>
   <a class="skip" href="#what">Skip to what Octo does</a>
@@ -67,17 +67,22 @@
             <figcaption class="acko-text-label-md-medium">Our intro video plays here</figcaption>
           </figure>
           <!-- Save the intro video as assets/octo-film.mp4 -->
-          <video class="frame-video" playsinline preload="auto" aria-label="Octo intro video">
+          <video class="frame-video" playsinline preload="metadata" aria-label="Octo intro video">
             <source src="assets/octo-film.mp4" type="video/mp4" />
           </video>
           <div class="hud">
             <span class="hud-badge acko-text-label-sm-semibold"><i></i><b data-hud-status>Intro video · coming soon</b></span>
             <span class="hud-end">
               <span class="hud-time acko-text-label-md-medium" data-hud-time>00:00 / 00:00</span>
+              <button type="button" class="hud-play acko-text-label-sm-semibold" data-play><i aria-hidden="true"></i><span>Pause</span></button>
               <button type="button" class="hud-sound acko-text-label-sm-semibold" data-sound aria-pressed="true"><i aria-hidden="true"></i><span>Sound on</span></button>
             </span>
           </div>
-          <div class="scrub" aria-hidden="true"><span></span></div>
+          <!-- Drag, click or use the arrow keys to move to any point in the film -->
+          <div class="scrub">
+            <span class="scrub-track" aria-hidden="true"><span class="scrub-fill"></span></span>
+            <input type="range" class="scrub-input" min="0" max="1000" step="1" value="0" aria-label="Video position" aria-valuetext="00:00 of 00:00" data-scrub />
+          </div>
         </div>
         <div class="float-letters" aria-hidden="true"></div>
         <div class="intro-copy sr-only">
@@ -156,6 +161,7 @@
       <!-- Hover, tap or tab to a strip to open it (the hover expand from Skiper UI's skiper52) -->
       <ul class="strips" aria-label="Personal agents launched in 2026, and Octo"></ul>
       <p class="fine acko-text-helper-sm-regular" data-fine-rings></p>
+      <p class="fine fine-next acko-text-helper-sm-regular" data-fine-packs></p>
 
       <header class="sec-head sec-head-2">
         <h3 class="acko-text-display-lg">Built around your household, not just tasks</h3>
@@ -163,7 +169,6 @@
       </header>
       <!-- Hover or tab to a card: it steps forward and the others step back (after the hover reveal cards on 21st.dev) -->
       <ul class="packs"></ul>
-      <p class="fine acko-text-helper-sm-regular" data-fine-packs></p>
     </section>
 
     <!-- ═════════ Where this goes ═════════ -->
@@ -239,8 +244,8 @@
     </div>
   </footer>
 
-  <script src="js/content.js?v=20261209a"></script>
-  <script src="js/main.js?v=20261209a"></script>
-  <script src="js/folders.js?v=20261209a"></script>
+  <script src="js/content.js?v=20261210e"></script>
+  <script src="js/main.js?v=20261210e"></script>
+  <script src="js/folders.js?v=20261210e"></script>
 </body>
 </html>

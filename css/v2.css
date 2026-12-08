@@ -88,7 +88,13 @@ a { color: inherit; }
   display: flex; flex-direction: column; align-items: center; transform: translate(-50%, -50%);
   will-change: transform, opacity;
 }
-.core-octo { width: 64%; height: auto; position: relative; z-index: 1; filter: drop-shadow(0 18px 24px rgba(76, 20, 131, 0.25)); }
+/* No filter on the animated Octo: a drop-shadow is redrawn on every frame of the clip, and as Octo hops the
+   purple glow behind it pulses. A still shadow on the ground sits under it instead. */
+.core-octo { width: 64%; height: auto; position: relative; z-index: 1; }
+.core::after {
+  content: ""; position: absolute; left: 50%; bottom: 1%; width: 46%; height: 9%; transform: translateX(-50%); pointer-events: none;
+  border-radius: 50%; background: radial-gradient(closest-side, rgba(76, 20, 131, 0.26) 0%, rgba(76, 20, 131, 0.12) 55%, rgba(76, 20, 131, 0) 100%);
+}
 /* Hello in Euclid; the letters scatter as the camera flies through (--sc set by the scroll) */
 .core-word { display: flex; justify-content: center; margin-top: -6%; color: var(--surfaceStaticWhite); font-size: min(11vmin, 104px); line-height: 1; letter-spacing: -2px; text-shadow: 0 8px 30px rgba(76, 20, 131, 0.35); }
 .core-word span { display: inline-block; transform: translate(calc(var(--dx) * var(--sc, 0) * 1px), calc(var(--dy) * var(--sc, 0) * 1px)) rotate(calc(var(--rot) * var(--sc, 0) * 1deg)); }
@@ -116,7 +122,7 @@ a { color: inherit; }
 /* Image cursor trail */
 .meet-trail { position: absolute; inset: 0; z-index: 3; pointer-events: none; overflow: hidden; }
 .trail-card {
-  position: fixed; width: clamp(110px, 12vw, 170px); aspect-ratio: 1; transform: translate(-50%, -50%) rotate(var(--r)) scale(1);
+  position: fixed; width: clamp(84px, 9vw, 128px); aspect-ratio: 1; transform: translate(-50%, -50%) rotate(var(--r)) scale(1);
   animation: trail 1500ms var(--easeOut) forwards;
 }
 .trail-card img { width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 12px 16px rgba(76, 20, 131, 0.22)); }
@@ -162,8 +168,43 @@ a { color: inherit; }
 .hud-sound:active { transform: scale(0.97); }
 .intro.has-video .hud-time, .intro.has-video .hud-badge { color: var(--textStaticLight); }
 .intro.has-video .hud-badge { background: rgba(8, 1, 17, 0.45); }
-.scrub { position: absolute; left: 24px; right: 24px; bottom: 24px; height: 4px; opacity: 0; background: rgba(255, 255, 255, 0.25); border-radius: var(--radiusFull); overflow: hidden; }
-.scrub span { display: block; height: 100%; background: linear-gradient(90deg, var(--gLilac), var(--gViolet), var(--gGrape)); transform-origin: 0 50%; transform: scaleX(0); }
+/* Play / pause: same pill as the sound button. The glyph is drawn in CSS: two bars while playing, a triangle while paused. */
+.hud-play {
+  display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 16px; border: 0; border-radius: var(--radiusFull);
+  background: rgba(8, 1, 17, 0.5); color: var(--textStaticLight); cursor: pointer; touch-action: manipulation;
+  -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+  transition: background-color var(--durSmall) var(--easeOut), transform var(--durSmall) var(--easeOut);
+}
+.hud-play i { position: relative; width: 10px; height: 12px; }
+.hud-play i::before, .hud-play i::after { content: ""; position: absolute; top: 0; bottom: 0; width: 3px; border-radius: 1px; background: currentColor; }
+.hud-play i::before { left: 1px; }
+.hud-play i::after { right: 1px; }
+.hud-play.is-paused i::before { left: 1px; width: 0; height: 0; border-radius: 0; background: none; border-style: solid; border-width: 6px 0 6px 10px; border-color: transparent transparent transparent currentColor; }
+.hud-play.is-paused i::after { display: none; }
+@media (hover: hover) and (pointer: fine) { .hud-play:hover { background: rgba(8, 1, 17, 0.7); } }
+.hud-play:active { transform: scale(0.97); }
+.hud-play:focus-visible, .hud-sound:focus-visible { box-shadow: 0 0 0 2px var(--surfaceStaticWhite), 0 0 0 4px var(--borderFocus); }
+.frame-video.is-tappable { cursor: pointer; }
+/* The timeline: a thin bar with a 32px tall hit area. Drag, click or use the arrow keys to jump to any point. */
+.scrub { position: absolute; left: 48px; right: 48px; bottom: 36px; height: 32px; opacity: 0; } /* inside the open frame (24px from the screen edge) */
+.scrub-track {
+  position: absolute; left: 0; right: 0; top: 50%; height: 4px; margin-top: -2px; overflow: hidden; pointer-events: none;
+  background: rgba(255, 255, 255, 0.25); border-radius: var(--radiusFull); transition: transform var(--durSmall) var(--easeOut);
+}
+.scrub-fill { display: block; height: 100%; background: linear-gradient(90deg, var(--gLilac), var(--gViolet), var(--gGrape)); transform-origin: 0 50%; transform: scaleX(0); }
+.scrub-input { -webkit-appearance: none; appearance: none; position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; background: transparent; cursor: pointer; touch-action: none; border-radius: var(--radiusFull); }
+.scrub-input::-webkit-slider-runnable-track { height: 100%; background: transparent; }
+.scrub-input::-moz-range-track { height: 100%; background: transparent; }
+.scrub-input::-webkit-slider-thumb {
+  -webkit-appearance: none; width: 16px; height: 16px; margin-top: 8px; border-radius: 50%; border: 0; background: var(--surfaceStaticWhite);
+  box-shadow: 0 2px 8px rgba(8, 1, 17, 0.4); transform: scale(0); transition: transform var(--durSmall) var(--easeOut);
+}
+.scrub-input::-moz-range-thumb { width: 16px; height: 16px; border-radius: 50%; border: 0; background: var(--surfaceStaticWhite); box-shadow: 0 2px 8px rgba(8, 1, 17, 0.4); transform: scale(0); transition: transform var(--durSmall) var(--easeOut); }
+.scrub-input:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--borderFocus); }
+.scrub:hover .scrub-track, .scrub.is-drag .scrub-track, .scrub:has(.scrub-input:focus-visible) .scrub-track { transform: scaleY(2); }
+.scrub:hover .scrub-input::-webkit-slider-thumb, .scrub.is-drag .scrub-input::-webkit-slider-thumb, .scrub-input:focus-visible::-webkit-slider-thumb { transform: scale(1); }
+.scrub:hover .scrub-input::-moz-range-thumb, .scrub.is-drag .scrub-input::-moz-range-thumb, .scrub-input:focus-visible::-moz-range-thumb { transform: scale(1); }
+@media (hover: none) { .scrub-input::-webkit-slider-thumb { transform: scale(1); } .scrub-input::-moz-range-thumb { transform: scale(1); } }
 .float-letters { display: none; }
 .fl { position: absolute; left: 0; top: 0; line-height: 1; font-weight: var(--typefaceWeightSemibold); letter-spacing: -2px; will-change: transform; }
 .fl-0 { color: var(--gNight); }
@@ -333,6 +374,7 @@ a { color: inherit; }
   opacity: 0; transform: scale(0.92); transition: opacity var(--durMedium) var(--easeOut), transform var(--durMedium) var(--easeOut);
 }
 .strip-art video.is-cur { opacity: 1; transform: none; }
+.fine-next { margin-top: 4px; }
 .sec-head-2 { margin-top: 16vh; }
 /* Five tall picture cards (after the hover reveal cards on 21st.dev). Each is an Octo on a light glow, with the
    words on a dark fade at the bottom. Hover or tab to one: it steps forward, the others step back and soften. */
@@ -356,9 +398,11 @@ a { color: inherit; }
 .pack-pic { position: relative; flex: 1 1 auto; min-height: 0; display: flex; align-items: center; justify-content: center; padding: 36px 12px 4px; }
 .pack-0, .pack-2, .pack-4 { --tint: var(--gLilac); }
 .pack-1, .pack-3 { --tint: #d3a8f2; }
+/* The 3D icons are rendered on white: multiply lets the card's own glow show through, so there's no square
+   behind them. They carry their own shading, so there's no drop-shadow (it would trace the square). */
 .pack-art {
-  width: auto; height: 100%; max-width: 100%; aspect-ratio: 1; object-fit: contain;
-  filter: drop-shadow(0 14px 18px rgba(76, 20, 131, 0.25)); transition: transform var(--durMajor) var(--easeOut);
+  width: auto; height: 82%; max-width: 82%; aspect-ratio: 1; object-fit: contain; mix-blend-mode: multiply;
+  transition: transform var(--durMajor) var(--easeOut);
 }
 .pack-num { position: absolute; left: 16px; top: 16px; padding: 2px 10px; border-radius: var(--radiusFull); background: var(--surfaceStaticWhite); color: var(--gPlum); font-variant-numeric: tabular-nums; }
 .pack-text { flex: 0 0 52%; display: flex; flex-direction: column; gap: 6px; padding: 20px 22px 22px; color: var(--gNight); }
@@ -586,7 +630,8 @@ html.has-cursor, html.has-cursor * { cursor: none; }
   .core { width: 74vw; }
   .hud { top: 76px; left: 24px; right: 24px; }
   .hud-time { display: none; }
-  .scrub { left: 12px; right: 12px; bottom: 12px; }
+  .scrub { left: 24px; right: 24px; bottom: 18px; }
+  .hud-play, .hud-sound { padding: 0 12px; }
   .frame-spin .spin { height: 38vh; }
   .say-line { flex-direction: column; gap: 4px; font-size: clamp(32px, 9vw, 44px); }
   .say-lead { font-size: 0.6em; }
@@ -619,7 +664,9 @@ html.has-cursor, html.has-cursor * { cursor: none; }
   .word, .sec-head, .ringcard, .pack, .gap-line { transition: none; opacity: 1; transform: none; }
   .gf-root *, .gf-root *::before, .gf-root *::after { transition-duration: 0s !important; transition-delay: 0s !important; }
   .gf-tilt { transform: none; }
-  .pill, .cursor i, .hud-sound, .deck-btn, .say-pause, .strip, .strip-v, .strip-body, .strip-code, .strip-art, .strip-art video, .strip-img, .strip-scrim, .pack-card, .pack-art { transition: none; }
+  .scrub-track, .scrub-input::-webkit-slider-thumb { transition: none; }
+  .scrub-input::-moz-range-thumb { transition: none; }
+  .pill, .cursor i, .hud-sound, .hud-play, .deck-btn, .say-pause, .strip, .strip-v, .strip-body, .strip-code, .strip-art, .strip-art video, .strip-img, .strip-scrim, .pack-card, .pack-art { transition: none; }
   .ticker-track { animation: none; }
   .trail-card { animation: none; display: none; }
   .hat-core img.is-pop { animation: none; }
