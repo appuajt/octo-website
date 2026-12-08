@@ -1,0 +1,246 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Octo — your personal insurance agent</title>
+  <meta name="claude:search" content="A scrolling presentation site for Octo, a purple octopus character who acts as a personal insurance agent inside the ACKO app, made for ACKATHON 2026. You scroll through a hello screen, an intro video, the problem, what Octo does, how it works in four bands with 3D card carousels, a wardrobe of costumes and a footer. It is a light lilac and violet microsite with animated characters, like a product launch page." />
+  <meta name="description" content="Meet Octo, the personal insurance agent inside the ACKO app. ACKATHON 2026." />
+  <link rel="icon" href="assets/exp-happy.webp" />
+  <link rel="preload" href="https://pub-c050457d48794d5bb9ffc2b4649de2c1.r2.dev/Euclid%20Font/EuclidCircularB-Semibold.otf" as="font" type="font/opentype" crossorigin />
+  <link rel="stylesheet" href="css/tokens.css?v=20261209a" />
+  <link rel="stylesheet" href="css/v2.css?v=20261209a" />
+</head>
+<body>
+  <a class="skip" href="#what">Skip to what Octo does</a>
+  <div class="backdrop" aria-hidden="true"></div>
+
+  <!-- Pill navigation, top centre -->
+  <nav class="pills" aria-label="Sections">
+    <a class="pill pill-logo" href="#hello" aria-label="Octo, back to the start"><img src="assets/exp-happy.webp" alt="" width="22" height="22" /><span class="acko-text-label-md-medium">octo</span></a>
+    <a class="pill pill-link acko-text-label-md-medium" href="#intro" data-sec="intro">Intro</a>
+    <a class="pill pill-link acko-text-label-md-medium" href="#problem" data-sec="problem">Problem</a>
+    <a class="pill pill-link acko-text-label-md-medium" href="#what" data-sec="what">What</a>
+    <a class="pill pill-link acko-text-label-md-medium" href="#how" data-sec="how">How</a>
+    <a class="pill pill-link acko-text-label-md-medium" href="#different" data-sec="different">Different</a>
+    <a class="pill pill-link acko-text-label-md-medium" href="#future" data-sec="future">Next</a>
+    <a class="pill pill-accent acko-text-label-md-medium" href="#hats" data-sec="hats">Hats on</a>
+  </nav>
+
+  <main>
+    <!-- ═════════ 1 · Hello: a cloud of circles that opens up as you scroll ═════════ -->
+    <section class="hello" id="hello" aria-labelledby="hello-title">
+      <div class="pin">
+        <div class="cloud" aria-hidden="true">
+          <div class="core">
+            <div class="core-word acko-text-display-2xl"></div>
+            <img class="core-octo" src="assets/anim-happy.webp" alt="" width="420" height="420" />
+          </div>
+        </div>
+        <div class="ticker" aria-hidden="true"></div>
+        <!-- Screen 2: Octo's characters around the headline; a trail of them follows the cursor -->
+        <div class="meet">
+          <div class="meet-tiles" aria-hidden="true"></div>
+          <div class="meet-trail" aria-hidden="true"></div>
+          <div class="meet-top">
+            <span class="acko-text-label-lg-medium">ACKATHON 2026 · December</span>
+            <span class="acko-text-label-lg-medium">#MeetOcto</span>
+          </div>
+          <h1 id="hello-title" class="meet-title">
+            <span class="sr-only">Hi, I'm Octo. Your personal insurance agent.</span>
+            <span class="meet-l1" aria-hidden="true"><span data-scr="Hi, I'm"></span> <span class="meet-outline" data-scr="Octo."></span></span>
+            <span class="meet-l2" aria-hidden="true" data-scr="Your personal insurance agent."></span>
+          </h1>
+          <p class="meet-side acko-text-label-lg-medium">I live in the ACKO app. I keep track of what your household pays each year and handle it on time.</p>
+          <span class="meet-hint acko-text-label-md-medium" aria-hidden="true">Move your cursor</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═════════ 2 · Intro video: one circle grows into the screen ═════════ -->
+    <section class="intro" id="intro" aria-labelledby="intro-title">
+      <div class="pin">
+        <div class="frame">
+          <div class="frame-orb" aria-hidden="true"></div>
+          <figure class="frame-spin">
+            <img class="spin" src="assets/spin-0.webp" width="148" height="190" alt="Octo turning around" />
+            <figcaption class="acko-text-label-md-medium">Our intro video plays here</figcaption>
+          </figure>
+          <!-- Save the intro video as assets/octo-film.mp4 -->
+          <video class="frame-video" playsinline preload="auto" aria-label="Octo intro video">
+            <source src="assets/octo-film.mp4" type="video/mp4" />
+          </video>
+          <div class="hud">
+            <span class="hud-badge acko-text-label-sm-semibold"><i></i><b data-hud-status>Intro video · coming soon</b></span>
+            <span class="hud-end">
+              <span class="hud-time acko-text-label-md-medium" data-hud-time>00:00 / 00:00</span>
+              <button type="button" class="hud-sound acko-text-label-sm-semibold" data-sound aria-pressed="true"><i aria-hidden="true"></i><span>Sound on</span></button>
+            </span>
+          </div>
+          <div class="scrub" aria-hidden="true"><span></span></div>
+        </div>
+        <div class="float-letters" aria-hidden="true"></div>
+        <div class="intro-copy sr-only">
+          <span class="acko-text-label-md-medium">Intro video</span>
+          <h2 id="intro-title" class="acko-text-display-lg">Octo, in motion</h2>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═════════ 3 · The problem ═════════ -->
+    <section class="problem" id="problem" aria-labelledby="problem-title">
+      <header class="sec-head">
+        <span class="acko-text-label-md-medium">The problem</span>
+        <h2 id="problem-title" class="acko-text-display-lg">Once-a-year money tasks that nobody manages together</h2>
+        <p class="acko-text-body-lg-regular">Health, car and personal insurance, property tax and other yearly bills each have their own date, provider and paperwork.</p>
+      </header>
+      <p class="figure"><span class="sr-only">₹50,000 to ₹60,000</span><span aria-hidden="true"><span class="fig-num" data-to="50000">₹50,000</span> <span class="fig-to">to</span> <span class="fig-num" data-to="60000">₹60,000</span></span></p>
+      <p class="figure-label acko-text-heading-xl">a year for a typical household. Up to ₹1 lakh for some.</p>
+      <!-- A deck of cards you drag through (the cards effect from Skiper UI's skiper48) -->
+      <div class="deck" role="region" aria-roledescription="carousel" aria-label="Where households lose out" tabindex="0">
+        <ul class="deck-cards"></ul>
+      </div>
+      <div class="deck-ctrl">
+        <button type="button" class="deck-btn" data-deck="-1" aria-label="Previous card"><span aria-hidden="true">←</span></button>
+        <span class="deck-count acko-text-label-md-medium" aria-live="polite"><b data-pain-n>01</b> / 03</span>
+        <button type="button" class="deck-btn" data-deck="1" aria-label="Next card"><span aria-hidden="true">→</span></button>
+      </div>
+      <p class="deck-hint acko-text-label-md-medium">Drag the cards</p>
+      <p class="gap-line acko-text-heading-2xl">A human insurance agent used to know the family, advise them, do the paperwork and chase the insurer. <b>Digital customers have nothing like it.</b></p>
+    </section>
+
+    <!-- ═════════ 4 · What Octo does: one line that keeps changing as you scroll, and Octo changes with it ═════════ -->
+    <section class="say" id="what" aria-labelledby="what-title">
+      <header class="sec-head">
+        <span class="acko-text-label-md-medium">What Octo does</span>
+        <h2 id="what-title" class="acko-text-display-lg">Your personal insurance agent, inside the ACKO app</h2>
+        <p class="acko-text-body-lg-regular">Octo knows your household, keeps track of what's due, and handles each yearly transaction on time, so you don't have to.</p>
+      </header>
+      <ul class="sr-only" data-say-list="track"></ul>
+      <div class="say-wrap" data-say="track">
+        <div class="say-stage">
+          <div class="say-octo" aria-hidden="true"></div>
+          <p class="say-line" aria-hidden="true"><span class="say-lead">Keeps track of</span><span class="say-slot"></span></p>
+          <div class="say-foot acko-text-label-md-medium"><span class="say-count" aria-hidden="true"><b class="say-n">01</b><span class="say-bar"><i></i></span><span class="say-total">08</span></span><button type="button" class="say-pause" aria-pressed="false">Pause</button></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═════════ 4b · Built to: the same changing line, for Octo's four jobs ═════════ -->
+    <section class="say say-built" id="built" aria-labelledby="built-title">
+      <h2 id="built-title" class="sr-only">What Octo is built to do</h2>
+      <ul class="sr-only" data-say-list="built"></ul>
+      <div class="say-wrap" data-say="built">
+        <div class="say-stage">
+          <div class="say-octo" aria-hidden="true"></div>
+          <p class="say-line" aria-hidden="true"><span class="say-lead">Built to</span><span class="say-slot"></span></p>
+          <div class="say-notes acko-text-heading-lg" aria-hidden="true"></div>
+          <div class="say-foot acko-text-label-md-medium"><span class="say-count" aria-hidden="true"><b class="say-n">01</b><span class="say-bar"><i></i></span><span class="say-total">04</span></span><button type="button" class="say-pause" aria-pressed="false">Pause</button></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═════════ 4 · How it works: coloured bands that stack ═════════ -->
+    <section class="bands" id="how" aria-labelledby="how-title">
+      <h2 id="how-title" class="sr-only">How Octo works</h2>
+      <div class="band-stack"></div>
+    </section>
+
+    <!-- ═════════ 5 · How it's different ═════════ -->
+    <section class="different" id="different" aria-labelledby="different-title">
+      <header class="sec-head">
+        <span class="acko-text-label-md-medium">How it's different</span>
+        <h2 id="different-title" class="acko-text-display-lg">Four companies shipped a personal agent in eight weeks</h2>
+        <p class="acko-text-body-lg-regular">Personal agents are clearly coming. None of them is built for a household's insurance and yearly bills.</p>
+      </header>
+      <!-- Hover, tap or tab to a strip to open it (the hover expand from Skiper UI's skiper52) -->
+      <ul class="strips" aria-label="Personal agents launched in 2026, and Octo"></ul>
+      <p class="fine acko-text-helper-sm-regular" data-fine-rings></p>
+
+      <header class="sec-head sec-head-2">
+        <h3 class="acko-text-display-lg">Built around your household, not just tasks</h3>
+        <p class="acko-text-body-lg-regular">Other agents focus on what they can do. Octo focuses on your family's policies, dates and money, and keeps you in control.</p>
+      </header>
+      <!-- Hover or tab to a card: it steps forward and the others step back (after the hover reveal cards on 21st.dev) -->
+      <ul class="packs"></ul>
+      <p class="fine acko-text-helper-sm-regular" data-fine-packs></p>
+    </section>
+
+    <!-- ═════════ Where this goes ═════════ -->
+    <section class="future" id="future" aria-labelledby="future-title">
+      <header class="sec-head">
+        <span class="acko-text-label-md-medium">Where this goes</span>
+        <h2 id="future-title" class="acko-text-display-lg">Insurance first. Then the household's yearly money.</h2>
+        <p class="acko-text-body-lg-regular">ACKO's goals are protection, preservation and prosperity. Octo starts with protection and grows into the other two.</p>
+      </header>
+      <!-- Three glass folders: hover to lean the glass, click to open (after Glass Folder Cards on 21st.dev) -->
+      <ol class="folders" aria-label="Where Octo goes: today, next and later"></ol>
+      <p class="folders-hint acko-text-label-md-medium">Open a folder to see what goes in it</p>
+    </section>
+
+    <!-- ═════════ 6 · Every hat Octo can wear ═════════ -->
+    <section class="hats" id="hats" aria-labelledby="hats-title">
+      <div class="pin">
+        <header class="hats-head">
+          <span class="acko-text-label-md-medium">The wardrobe</span>
+          <h2 id="hats-title" class="acko-text-display-lg">One Octo, every hat</h2>
+        </header>
+        <div class="ring-stage">
+          <div class="ring" role="list" aria-label="Hats"></div>
+          <div class="hat-core">
+            <img data-hat-img src="assets/char/hd/c-health-claims.webp" alt="" width="600" height="600" />
+          </div>
+          <div class="hat-name" aria-live="polite">
+            <span class="acko-text-heading-2xl" data-hat-name>Health claims</span>
+            <span class="chip acko-text-label-sm-medium" data-hat-cat>Insurance</span>
+          </div>
+        </div>
+        <span class="hats-count acko-text-label-md-medium"><b data-hat-n>01</b> / <span data-hat-total>17</span></span>
+      </div>
+    </section>
+  </main>
+
+  <!-- ═════════ 7 · Thanks ═════════ -->
+  <footer class="foot" aria-labelledby="foot-title">
+    <div class="foot-dots" aria-hidden="true">Thanks</div>
+    <div class="foot-grid">
+      <div class="foot-main">
+        <img class="foot-octo" src="assets/anim-idle.webp" alt="" width="160" height="160" loading="lazy" />
+        <h2 id="foot-title" class="acko-text-display-md">That's Octo.<br />Thanks for watching.</h2>
+        <a class="btn-pill acko-text-label-lg-medium" href="#hello">Back to the start</a>
+      </div>
+      <div>
+        <span class="foot-label acko-text-label-sm-semibold">The story</span>
+        <ul class="foot-list acko-text-heading-lg">
+          <li><a href="#hello">Hello</a></li>
+          <li><a href="#intro">Intro video</a></li>
+          <li><a href="#problem">The problem</a></li>
+          <li><a href="#what">What Octo does</a></li>
+          <li><a href="#built">Built to</a></li>
+          <li><a href="#how">How it works</a></li>
+          <li><a href="#different">How it's different</a></li>
+          <li><a href="#future">Where this goes</a></li>
+          <li><a href="#hats">Hats</a></li>
+        </ul>
+      </div>
+      <div>
+        <span class="foot-label acko-text-label-sm-semibold">Made with</span>
+        <ul class="foot-list acko-text-heading-lg">
+          <li>ACKO design system</li>
+          <li>Euclid Circular B</li>
+          <li>The Octo character sheets</li>
+          <li>Card deck and launch strips after Skiper UI; folders after 21st.dev</li>
+          <li data-local-only><a href="../octo-site/index.html">See version 1</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="foot-base acko-text-heading-xl">
+      <span>ACKATHON 2026</span><span>December 2026</span><span>Personal insurance agent</span>
+    </div>
+  </footer>
+
+  <script src="js/content.js?v=20261209a"></script>
+  <script src="js/main.js?v=20261209a"></script>
+  <script src="js/folders.js?v=20261209a"></script>
+</body>
+</html>

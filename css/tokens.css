@@ -1,0 +1,216 @@
+/*
+ * ACKO token mirror for the Octo microsite.
+ * Values copied from @acko/tokens 4.0.3 (see acko-design-system skill:
+ * primitives.md, semantics.md, radii.md, typography.md). This static page
+ * cannot import the npm package, so the names match the package 1:1 —
+ * swap this file for `@acko/tokens/tokens.css` when moving into the Vite app.
+ * Fonts load from ACKO's font host first; assets/fonts is a local copy for places that block outside
+ * font hosts (such as a Claude artifact). That folder stays out of git: the font is licensed, not for redistribution.
+ */
+
+@font-face { font-family: "Euclid Circular B"; font-weight: 400; font-display: swap;
+  src: url("https://pub-c050457d48794d5bb9ffc2b4649de2c1.r2.dev/Euclid%20Font/EuclidCircularB-Regular.otf") format("opentype"), url("../assets/fonts/EuclidCircularB-Regular.ttf") format("truetype"); }
+@font-face { font-family: "Euclid Circular B"; font-weight: 500; font-display: swap;
+  src: url("https://pub-c050457d48794d5bb9ffc2b4649de2c1.r2.dev/Euclid%20Font/EuclidCircularB-Medium.otf") format("opentype"), url("../assets/fonts/EuclidCircularB-Medium.ttf") format("truetype"); }
+@font-face { font-family: "Euclid Circular B"; font-weight: 600; font-display: swap;
+  src: url("https://pub-c050457d48794d5bb9ffc2b4649de2c1.r2.dev/Euclid%20Font/EuclidCircularB-Semibold.otf") format("opentype"), url("../assets/fonts/EuclidCircularB-SemiBold.ttf") format("truetype"); }
+
+:root {
+  /* ── Layer 1 · primitives ───────────────────────────── */
+  --solidGreyWhite: #ffffff;
+  --solidGrey50: #fafafa;
+  --solidGrey100: #f5f5f5;
+  --solidGrey150: #efeff0;
+  --solidGrey250: #cccbcd;
+  --solidGrey500: #474649;
+  --solidGrey750: #0f0f10;
+
+  --solidPurple50: #f8f5ff;
+  --solidPurple100: #f2ebff;
+  --solidPurple150: #ebe2fe;
+  --solidPurple200: #d9cefd;
+  --solidPurple300: #bca8fa;
+  --solidPurple400: #987cf4;
+  --solidPurple500: #7f5dee;
+  --solidPurple600: #6841e6;
+  --solidPurple700: #5a1fd4;
+  --solidPurple800: #491ba5;
+  --solidPurple900: #371678;
+  --solidPurple950: #2d1362;
+  --solidGreen50: #f0fdf4;
+  --solidGreen200: #bbf7d0;
+  --solidGreen700: #15803d;
+  --solidAmber50: #fffbeb;
+  --solidAmber200: #fde68a;
+  --solidAmber700: #b45309;
+  --solidRed50: #fff5f5;
+  --solidRed200: #fecaca;
+  --solidRed700: #b91c1c;
+  --solidOrange400: #fb923c;
+  --solidOrange600: #eb740a;
+
+  --alphaPurpleA300: rgba(153, 116, 249, 0.3);
+  --alphaWhiteA50: rgba(255, 255, 255, 0.05);
+  --alphaWhiteA100: rgba(255, 255, 255, 0.1);
+  --alphaWhiteA200: rgba(255, 255, 255, 0.2);
+  --alphaWhiteA700: rgba(255, 255, 255, 0.7);
+  --alphaGreyA50: rgba(0, 0, 0, 0.05);
+
+  /* Octo character palette (Character map 01 / 03) */
+  --octoPurple: #7726b3;
+  --octoDeepPurple: #5a1bbe;
+  --octoPink: #ff6ba6;
+  --octoOrange: #ffa23a;
+  --octoEyeDark: #2a0e4a;
+  --octoNight: #160a30;       /* dark page */
+  --octoNightDeep: #0d061e;   /* film backdrop */
+  --octoNightRaised: #23123f; /* cards */
+
+  --radius2xl: 12px;
+  --radius3xl: 16px;
+  --radius5xl: 24px;
+  --radius7xl: 32px;
+  --radius8xl: 40px;
+  --radiusFull: 9999px;
+
+  --borderHairline: 0.0625rem;
+
+  --typefaceSize2xs: 0.625rem;
+  --typefaceSizeXs: 0.75rem;
+  --typefaceSizeSm: 0.875rem;
+  --typefaceSizeBase: 1rem;
+  --typefaceSizeLg: 1.125rem;
+  --typefaceSizeXl: 1.25rem;
+  --typefaceSize2xl: 1.5rem;
+  --typefaceWeightRegular: 400;
+  --typefaceWeightMedium: 500;
+  --typefaceWeightSemibold: 600;
+
+  /* ── Layer 2 · semantics (dark theme) ───────────────── */
+  --brandTypefaceFont: "Euclid Circular B";
+  --textPrimary: var(--solidGrey100);
+  --textSecondary: var(--solidPurple200);
+  --textInverse: var(--solidGrey750);
+  --textBrandDefault: var(--solidPurple300);
+  --textBrandStrong: var(--solidPurple200);
+  --textStaticLight: var(--solidGreyWhite);
+  --textStaticDark: var(--solidGrey750);
+  --surfacePagePrimary: var(--octoNight);
+  --surfacePageInverse: var(--octoNightDeep);
+  --surfaceCardDefault: var(--octoNightRaised);
+  --surfaceStaticWhite: var(--solidGreyWhite);
+  --surfaceWell: var(--alphaWhiteA50);
+  --surfaceBrandSubtle: rgba(153, 116, 249, 0.16);
+  --surfaceBrandLight: rgba(153, 116, 249, 0.28);
+  --surfaceActionDefault: var(--solidPurple500);
+  --surfaceActionHover: var(--solidPurple400);
+  --borderDefaultSoft: var(--alphaWhiteA100);
+  --borderFocus: var(--alphaPurpleA300);
+  --shadowXs: 0 1px 4px rgba(0, 0, 0, 0.3);
+  --shadowM: 0 8px 32px rgba(0, 0, 0, 0.35);
+  --shadowL: 0 12px 40px rgba(0, 0, 0, 0.4);
+
+  --surfaceStatusSuccess: rgba(74, 222, 128, 0.12);
+  --borderStatusSuccess: rgba(74, 222, 128, 0.4);
+  --textStatusSuccess: #86efac;
+  --surfaceStatusWarning: rgba(251, 191, 36, 0.12);
+  --borderStatusWarning: rgba(251, 191, 36, 0.4);
+  --textStatusWarning: #fcd34d;
+  --surfaceStatusError: rgba(248, 113, 113, 0.12);
+  --borderStatusError: rgba(248, 113, 113, 0.4);
+  --textStatusError: #fca5a5;
+
+  /* Theme roles for decorative pieces (dark) */
+  --backdropText: var(--solidPurple900);      /* giant HELLO and hat marquee */
+  --trackSoft: var(--alphaWhiteA100);         /* thin tracks: scroll cue, slider, hats bar */
+  --trailBase: var(--solidPurple800);
+  --cardGradientEnd: var(--octoNight);
+  --groundShadow: rgba(0, 0, 0, 0.45);
+  --filmText: var(--textPrimary);
+
+  /* Character roles */
+  --accentWarm: var(--octoOrange);
+  --accentPink: var(--octoPink);
+
+  /* Motion — ACKO motion system (curves.md) */
+  --easeOut: cubic-bezier(0.22, 0.8, 0.36, 1);      /* 100→0, out 50 / in 40 */
+  --easeIn: cubic-bezier(0.5, 0, 0.78, 0.4);        /* 0→100, out 40 / in 50 */
+  --easeInOut: cubic-bezier(0.5, 0, 0.4, 1);        /* 0→100→0 */
+  --durMicro: 100ms;
+  --durSmall: 200ms;
+  --durMedium: 300ms;
+  --durMajor: 550ms;
+  --durIllustration: 1200ms;
+
+  /* Layers — ACKO z-index scale names */
+  --zSticky: 1100;
+  --zDropdown: 1000;
+  --zToast: 1700;
+}
+
+/* ── Light theme: the original ACKO light semantics ── */
+[data-theme="light"] {
+  color-scheme: light;
+  --textPrimary: var(--solidGrey750);
+  --textSecondary: var(--solidGrey500);
+  --textInverse: var(--solidGrey100);
+  --textBrandDefault: var(--solidPurple600);
+  --textBrandStrong: var(--solidPurple900);
+  --surfacePagePrimary: var(--solidPurple50);
+  --surfacePageInverse: var(--solidPurple950);
+  --surfaceCardDefault: var(--solidGreyWhite);
+  --surfaceWell: var(--solidPurple50);
+  --surfaceBrandSubtle: var(--solidPurple100);
+  --surfaceBrandLight: var(--solidPurple200);
+  --surfaceActionDefault: var(--solidPurple600);
+  --surfaceActionHover: var(--solidPurple700);
+  --borderDefaultSoft: var(--solidPurple150);
+  --shadowXs: 0 1px 4px rgba(0, 0, 0, 0.06);
+  --shadowM: 0 4px 24px rgba(0, 0, 0, 0.1);
+  --shadowL: 0 8px 32px rgba(0, 0, 0, 0.12);
+
+  --surfaceStatusSuccess: var(--solidGreen50);
+  --borderStatusSuccess: var(--solidGreen200);
+  --textStatusSuccess: var(--solidGreen700);
+  --surfaceStatusWarning: var(--solidAmber50);
+  --borderStatusWarning: var(--solidAmber200);
+  --textStatusWarning: var(--solidAmber700);
+  --surfaceStatusError: var(--solidRed50);
+  --borderStatusError: var(--solidRed200);
+  --textStatusError: var(--solidRed700);
+
+  --backdropText: var(--solidPurple150);
+  --trackSoft: var(--solidPurple150);
+  --trailBase: var(--solidPurple200);
+  --cardGradientEnd: var(--solidGreyWhite);
+  --groundShadow: rgba(55, 22, 120, 0.18);
+  --filmText: var(--solidGreyWhite); /* the page turns deep purple behind the film */
+}
+:root { color-scheme: dark; }
+
+/* ── Text styles (mirrors .acko-text-* from @acko/css/typography.css) ── */
+.acko-text-display-2xl { font-size: 3.75rem; line-height: 4rem; letter-spacing: -1.2px; font-weight: var(--typefaceWeightSemibold); }
+.acko-text-display-xl  { font-size: 3rem;    line-height: 3.25rem; letter-spacing: -0.96px; font-weight: var(--typefaceWeightSemibold); }
+.acko-text-display-lg  { font-size: 2.5rem;  line-height: 2.75rem; letter-spacing: -0.6px; font-weight: var(--typefaceWeightSemibold); }
+.acko-text-display-md  { font-size: 2rem;    line-height: 2.25rem; letter-spacing: -0.32px; font-weight: var(--typefaceWeightSemibold); }
+.acko-text-heading-2xl { font-size: 1.75rem; line-height: 2.25rem; letter-spacing: -0.14px; font-weight: var(--typefaceWeightSemibold); }
+.acko-text-heading-xl  { font-size: var(--typefaceSize2xl); line-height: 1.875rem; letter-spacing: -0.12px; font-weight: var(--typefaceWeightSemibold); }
+.acko-text-heading-lg  { font-size: var(--typefaceSizeXl); line-height: 1.625rem; letter-spacing: -0.1px; font-weight: var(--typefaceWeightSemibold); }
+.acko-text-heading-md  { font-size: var(--typefaceSizeBase); line-height: 1.375rem; letter-spacing: -0.08px; font-weight: var(--typefaceWeightSemibold); }
+.acko-text-body-lg-regular { font-size: var(--typefaceSizeBase); line-height: 1.5rem; font-weight: var(--typefaceWeightRegular); }
+.acko-text-body-md-regular { font-size: var(--typefaceSizeSm); line-height: 1.25rem; font-weight: var(--typefaceWeightRegular); }
+.acko-text-body-md-medium  { font-size: var(--typefaceSizeSm); line-height: 1.25rem; font-weight: var(--typefaceWeightMedium); }
+.acko-text-label-lg-medium { font-size: var(--typefaceSizeBase); line-height: 1.375rem; font-weight: var(--typefaceWeightMedium); }
+.acko-text-label-md-medium { font-size: var(--typefaceSizeSm); line-height: 1.25rem; font-weight: var(--typefaceWeightMedium); }
+.acko-text-label-sm-semibold { font-size: var(--typefaceSizeXs); line-height: 1rem; font-weight: var(--typefaceWeightSemibold); }
+.acko-text-label-sm-medium { font-size: var(--typefaceSizeXs); line-height: 1rem; font-weight: var(--typefaceWeightMedium); }
+.acko-text-label-3xl-semibold { font-size: 1.75rem; line-height: 2.125rem; letter-spacing: -0.14px; font-weight: var(--typefaceWeightSemibold); }
+.acko-text-helper-sm-regular { font-size: var(--typefaceSizeXs); line-height: 1rem; font-weight: var(--typefaceWeightRegular); }
+
+/* Responsive type downshift (responsiveness.md: swap styles below 600px, never clamp) */
+@media (max-width: 599px) {
+  .acko-text-display-2xl { font-size: 2.5rem; line-height: 2.75rem; letter-spacing: -0.6px; }
+  .acko-text-display-xl  { font-size: 2rem; line-height: 2.25rem; letter-spacing: -0.32px; }
+  .acko-text-display-lg  { font-size: 1.75rem; line-height: 2.25rem; letter-spacing: -0.14px; }
+  .acko-text-heading-2xl { font-size: var(--typefaceSize2xl); line-height: 1.875rem; }
+}
