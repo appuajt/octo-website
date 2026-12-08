@@ -261,3 +261,12 @@ window.OCTO.trivia = [
     "Octo reads the fine print of every policy you add, so you don't have to."],
 ];
 window.OCTO.triviaNote = "Octopus facts from public natural history sources. Numbers vary by species.";
+
+/* The problem, told as a scroll-driven sequence (after a kinetic type reference). Words in [brackets] get the gradient.
+   The pill finishes the sentence "Digital customers have …"; its last line is the point. */
+window.OCTO.problemFx = {
+  line: "A human insurance agent used to [know the family,] [advise them,] [do the paperwork] and [chase the insurer.]",
+  big: ["Digital", "customers"],
+  have: "Digital customers have",
+  pills: ["no one who knows them", "no advice", "no one to chase claims", "nothing like it."],
+};

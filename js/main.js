@@ -3,7 +3,7 @@
 (() => {
   "use strict";
   const K = window.OctoKit, D = K.D, V2 = D.v2;
-  const { $, $$, A, C, CLIP, clamp, lerp, range, easeInOut, easeOut, reduced, narrow, wrapIdx, wrapOff, inView, secP, scrambler, snap } = K;
+  const { $, $$, A, C, CLIP, clamp, lerp, range, easeInOut, easeOut, reduced, narrow, esc, wrapIdx, wrapOff, inView, secP, scrambler, snap } = K;
   let vw = innerWidth, vh = innerHeight;
   addEventListener("resize", () => { vw = innerWidth; vh = innerHeight; }, { passive: true });
 
@@ -21,12 +21,12 @@
 
   /* ═════════════════ 1 · Hello ═════════════════
      A sphere of circles turns slowly around Octo. Scrolling flies the camera through it:
-     near circles grow, blur and pass behind you, the Hello letters scatter, and four circles
+     near circles grow, blur and pass behind you, the "Hi, I'm Octo." letters scatter, and four circles
      are left in a calm frame while the headline scrambles in. */
   const hello = $("#hello"), cloud = $(".cloud"), core = $(".core"), coreWord = $(".core-word"), ticker = $(".ticker");
-  coreWord.innerHTML = [..."Hello"].map((c) => {
+  coreWord.innerHTML = [..."Hi, I'm Octo."].map((c) => {
     const ang = Math.random() * Math.PI * 2, dist = 80 + Math.random() * 260;
-    return `<span style="--dx:${(Math.cos(ang) * dist).toFixed(1)}; --dy:${(Math.sin(ang) * dist).toFixed(1)}; --rot:${(Math.random() * 80 - 40).toFixed(0)}">${c}</span>`;
+    return `<span style="--dx:${(Math.cos(ang) * dist).toFixed(1)}; --dy:${(Math.sin(ang) * dist).toFixed(1)}; --rot:${(Math.random() * 80 - 40).toFixed(0)}">${c === " " ? "&nbsp;" : c}</span>`;
   }).join("");
 
   /* Ticker: one half holds enough copies of the line to cover the screen; the track is two
@@ -446,8 +446,8 @@
   const stack = $(".band-stack");
   const status = (st) => st === "Done" || st === "Reminder set" ? "ok" : st === "Needs you" || st.endsWith("?") ? "ask" : "run";
   const inr = (n) => `₹${n.toLocaleString("en-IN")}`;
-  /* Each band's cards sit in a looping 3D carousel (after the coverflow reference): the front card faces you,
-     the others turn in toward it. Each card has an Octo from the character set dressed for it. */
+  /* Each band's cards sit in a grid of hover-reveal cards (after the hover reveal cards on 21st.dev): hover or
+     tab to one and it steps forward while the others step back. Each card has an Octo from the character set. */
   const artCard = (char, top, title, body, foot = "") => `
         <span class="fc-art"><img src="${C(char)}" alt="" width="360" height="360" loading="lazy" draggable="false" /></span>
         <span class="fc-text">
@@ -480,7 +480,6 @@
         { cls: "fc-fit", html: `<span class="fc-top acko-text-label-sm-medium" data-fit-sum></span>
           <ul class="fit-list">${D.budgetItems.map(([cost, name]) =>
             `<li class="fit" data-cost="${cost}"><i aria-hidden="true"></i><span class="acko-text-body-md-medium">${name}</span><span class="fit-tag acko-text-label-sm-medium"></span></li>`).join("")}</ul>` },
-        { html: artCard("m-gift", "Coming up", V2.curate[0], V2.curate[1]) },
       ],
       note: D.budgetNote,
     },
@@ -499,21 +498,13 @@
       note: "An example household's year.",
     },
   ];
-  /* The set repeats until there are at least 8 cards, so the loop always has cards on both sides */
-  const flowHTML = (b) => {
-    const cards = b.cards(), n = cards.length, reps = Math.ceil(8 / n);
-    let html = "";
-    for (let r = 0; r < reps; r++) cards.forEach((c, k) => {
-      html += `<li class="fcard ${c.cls || ""}" data-k="${k}"${r ? ` aria-hidden="true"` : ` aria-roledescription="slide" aria-label="${k + 1} of ${n}"`}>${c.html}</li>`;
-    });
-    return `<div class="flow" role="region" aria-roledescription="carousel" aria-label="${b.word}: drag, or use the arrow keys" tabindex="0" data-n="${n}">
-        <ul class="flow-track">${html}</ul>
-      </div>
-      <div class="deck-ctrl flow-ctrl">
-        <button type="button" class="deck-btn" data-flow-step="-1" aria-label="Previous card"><span aria-hidden="true">←</span></button>
-        <span class="deck-count acko-text-label-md-medium" aria-live="polite"><b data-flow-n>01</b> / 0${n}</span>
-        <button type="button" class="deck-btn" data-flow-step="1" aria-label="Next card"><span aria-hidden="true">→</span></button>
-      </div>`;
+  /* Every card shows at once, in a grid: four across, three across for six cards, two for Act.
+     A card with its own control (the budget slider) is reached through that control; the others take focus. */
+  const cardsHTML = (b) => {
+    const cards = b.cards(), n = cards.length, cols = n <= 2 ? 2 : n === 4 ? 4 : 3;
+    return `<ul class="rcards${b.id === "band-act" ? " rcards-soft" : ""}" data-cols="${cols}" style="--cols: ${cols}" aria-label="Built to ${b.word}">
+        ${cards.map((c) => `<li class="fcard ${c.cls || ""}"${c.html.includes("<input") ? "" : ` tabindex="0"`}>${c.html}</li>`).join("")}
+      </ul>`;
   };
   stack.innerHTML = BANDS.map((b, i) => `<article class="band band-${i} band-${b.tone}" id="${b.id}" aria-labelledby="${b.id}-t">
       <header class="band-head">
@@ -525,7 +516,7 @@
         <p class="band-lede acko-text-heading-2xl">${b.lede}</p>
         <span class="band-art" aria-hidden="true"><video muted loop playsinline${reduced ? "" : " autoplay"} preload="none" poster="${C(b.art)}"><source src="${CLIP(b.art)}" type="video/webm" /></video></span>
       </div>
-      ${flowHTML(b)}
+      ${cardsHTML(b)}
       ${b.note ? `<p class="fine acko-text-helper-sm-regular">${b.note}</p>` : ""}
     </article>`).join("");
   const bands = $$(".band", stack).map((el, i) => ({ el, scr: scrambler($(".band-vis", el), BANDS[i].word), up: false, top: null }));
@@ -539,85 +530,7 @@
     }
   }
 
-  /* ═════════════════ Band carousels ═════════════════
-     Drag or swipe (a quick flick carries on a card or two), click a side card, use the arrows, the arrow keys
-     or a sideways trackpad swipe. It eases to the nearest card and loops round. */
-  const FLOWS = $$(".flow", stack).map((el) => {
-    const ctrl = el.nextElementSibling, cards = $$(".fcard", el);
-    /* The repeats are for looks only: keep their controls out of the tab order */
-    cards.forEach((c) => { if (c.hasAttribute("aria-hidden")) $$("input, button, a", c).forEach((x) => { x.tabIndex = -1; }); });
-    const f = { el, cards, N: cards.length, n: +el.dataset.n, pos: 0, target: 0, drag: null, W: 0, last: null, lastW: 0, wheelAt: 0, cur: -1, num: $("[data-flow-n]", ctrl) };
-    f.step = () => f.W * 0.95;
-    const go = (d) => { f.target = Math.round(f.target) + d; };
-    $$("[data-flow-step]", ctrl).forEach((b) => b.addEventListener("click", () => go(+b.dataset.flowStep)));
-    el.addEventListener("keydown", (e) => {
-      if (e.target.closest("input")) return;
-      if (e.key === "ArrowRight") { go(1); e.preventDefault(); } else if (e.key === "ArrowLeft") { go(-1); e.preventDefault(); }
-    });
-    el.addEventListener("pointerdown", (e) => {
-      if (e.button !== 0 || e.target.closest("input, button, a")) return;
-      const now = performance.now();
-      f.drag = { x: e.clientX, pos: f.pos, moved: 0, vx: 0, lx: e.clientX, lt: now, card: e.target.closest(".fcard") };
-      el.setPointerCapture(e.pointerId);
-      el.classList.add("is-drag");
-    });
-    el.addEventListener("pointermove", (e) => {
-      const d = f.drag;
-      if (!d) return;
-      const dx = e.clientX - d.x, now = performance.now();
-      d.moved = Math.max(d.moved, Math.abs(dx));
-      f.pos = d.pos - dx / f.step();
-      d.vx = lerp(d.vx, (e.clientX - d.lx) / Math.max(1, now - d.lt), 0.5);
-      d.lx = e.clientX; d.lt = now;
-    });
-    const end = () => {
-      const d = f.drag;
-      if (!d) return;
-      f.drag = null;
-      el.classList.remove("is-drag");
-      if (d.moved < 6) { /* a click: bring that card to the front */
-        if (d.card) { const r = Math.round(f.pos); f.target = r + Math.round(wrapOff(f.N, f.cards.indexOf(d.card) - r)); }
-        return;
-      }
-      f.target = Math.round(f.pos - clamp((d.vx * 220) / f.step(), -2, 2));
-    };
-    el.addEventListener("pointerup", end);
-    el.addEventListener("pointercancel", end);
-    el.addEventListener("wheel", (e) => {
-      if (Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return; /* up and down still scroll the page */
-      e.preventDefault();
-      f.target += e.deltaX / f.step();
-      f.wheelAt = performance.now();
-    }, { passive: false });
-    return f;
-  });
-  const measureFlows = () => FLOWS.forEach((f) => { f.W = f.cards[0].offsetWidth; });
-  measureFlows();
-  addEventListener("resize", measureFlows, { passive: true });
-  function drawFlow(f, dt) {
-    if (!f.drag) {
-      if (performance.now() - f.wheelAt > 160) f.target = Math.round(f.target);
-      f.pos = reduced ? f.target : lerp(f.pos, f.target, 1 - Math.pow(0.86, dt * 60));
-      if (Math.abs(f.pos - f.target) < 0.0005) f.pos = f.target;
-    }
-    if (f.pos === f.last && f.W === f.lastW) return;
-    f.last = f.pos; f.lastW = f.W;
-    const W = f.W;
-    f.cards.forEach((c, i) => {
-      const o = wrapOff(f.N, i - f.pos), a = Math.abs(o), sg = Math.sign(o), near = Math.min(a, 1), far = Math.max(0, a - 1);
-      const x = sg * (near * W * 0.95 + far * W * 0.78);
-      const ry = -sg * (near * 22 + far * 6); /* side cards turn in toward the front one */
-      const sc = 1 - near * 0.14 - far * 0.06;
-      c.style.transform = `translate3d(${x.toFixed(1)}px, 0, 0) rotateY(${ry.toFixed(2)}deg) scale(${sc.toFixed(3)})`;
-      c.style.zIndex = String(100 - Math.round(a * 10));
-      c.style.opacity = String(clamp(3.3 - a));
-      c.classList.toggle("is-front", a < 0.5);
-    });
-    const cur = wrapIdx(f.N, Math.round(f.pos)) % f.n;
-    if (cur !== f.cur) { f.cur = cur; f.num.textContent = String(cur + 1).padStart(2, "0"); }
-  }
-
-  /* The budget card can appear more than once in the loop: every copy shows the same budget */
+  /* The budget slider and the list of what fits it */
   const budgetIns = $$("[data-budget]"), amtOuts = $$("[data-amt]"), fitSums = $$("[data-fit-sum]"), fits = $$(".fit");
   function budgetUpdate() {
     const v = +budgetIns[0].value;
@@ -637,6 +550,126 @@
     budgetUpdate();
   }));
   budgetUpdate();
+
+  /* ═════════════════ The problem, as a scroll-driven sequence ═════════════════ */
+  /* After a kinetic type reference. Pinned for three screens, in three parts:
+     A (p 0–0.4) the sentence starts large on "A human", shrinks to size and pans past word by word; earlier words fade
+       and the agent's four jobs carry a pink-to-violet gradient.
+     B (0.34–0.66) a vivid aurora fills the screen behind "Digital customers" in huge white type, which slides in,
+       drifts, then rushes past the camera.
+     C (0.6–1) on light again, "Digital customers have" and a white pill that rolls through what they lack and lands on
+       "nothing like it.", over pill-shaped rings that open outward like a tunnel.
+     The words are problemFx in content.js. With reduced motion the whole block is hidden and the plain heading shows. */
+  const FX = D.problemFx, pk = $(".pk");
+  const pkLine = $(".pk-line", pk), pkTrack = $(".pk-track", pk), pkBig = $(".pk-big", pk), pkC = $(".pk-c", pk);
+  const pkPill = $(".pk-pill", pk), pkAur = $(".pk-aurora", pk), pkEye = $(".pk-eyebrow", pk), pkRingBox = $(".pk-rings", pk);
+  const pkToks = []; { let key = false;
+    FX.line.split(" ").forEach((w) => {
+      if (w.startsWith("[")) { key = true; w = w.slice(1); }
+      const k = key; if (w.endsWith("]")) { key = false; w = w.slice(0, -1); }
+      pkToks.push({ w, k });
+    }); }
+  pkTrack.innerHTML = pkToks.map((o) => `<span class="pk-w${o.k ? " pk-key" : ""}">${esc(o.w)}</span>`).join(" ");
+  pkBig.innerHTML = FX.big.map((w) => `<span>${esc(w)}</span>`).join("");
+  $(".pk-have", pk).textContent = FX.have;
+  pkPill.innerHTML = FX.pills.map((w, i) => `<span${i === FX.pills.length - 1 ? ` class="pk-last"` : ""}>${esc(w)}</span>`).join("");
+  const pkWs = $$(".pk-w", pkTrack), pkBigWs = $$("span", pkBig), pkPills = $$("span", pkPill), NW = pkWs.length, NP = pkPills.length;
+  const RINGS = 8;
+  pkRingBox.innerHTML = `<i class="pk-ring"></i>`.repeat(RINGS);
+  const pkRings = $$(".pk-ring", pkRingBox);
+  /* Sizes are read on load, resize and once the font is in; each frame only writes */
+  let pkM = null;
+  const pkMeasure = () => {
+    if (!pk.offsetWidth) return;
+    const t0 = pkTrack.offsetLeft;
+    const fs = parseFloat(getComputedStyle(pkPill).fontSize) || 24;
+    pkM = {
+      W: pk.offsetWidth, H: vh, x0: t0,
+      c01: (pkWs[0].offsetLeft + pkWs[1].offsetLeft + pkWs[1].offsetWidth) / 2 - t0, /* the middle of "A human" */
+      cx: pkWs.map((w) => w.offsetLeft - t0 + w.offsetWidth / 2),
+      pw: pkPills.map((s) => s.offsetWidth + fs * 1.8),
+    };
+    /* One gradient runs across each highlighted phrase, rather than starting again on every word */
+    let run = [];
+    const paint = () => {
+      if (!run.length) return;
+      const x0 = run[0].offsetLeft, w = run[run.length - 1].offsetLeft + run[run.length - 1].offsetWidth - x0;
+      run.forEach((el) => { el.style.backgroundSize = `${w}px 100%`; el.style.backgroundPosition = `${x0 - el.offsetLeft}px 0`; });
+      run = [];
+    };
+    pkWs.forEach((el, k) => { if (pkToks[k].k) run.push(el); else paint(); if (pkToks[k].k && /[,.]$/.test(pkToks[k].w)) paint(); });
+    paint();
+    /* The rings frame the line at its widest pill */
+    pkPill.style.width = `${Math.max(...pkM.pw)}px`;
+    pkM.cW = pkC.offsetWidth; pkM.cH = pkC.offsetHeight;
+  };
+  addEventListener("resize", () => { pkM = null; }, { passive: true });
+  if (document.fonts) document.fonts.ready.then(() => { pkM = null; });
+  /* The word each part of the pan is centred on: "A human" first, then each word in turn */
+  const pkAt = (k) => 0.04 + ((k - 0.5) / (NW - 1.5)) * 0.86;
+  function drawProblem(p) {
+    if (!pkM) pkMeasure();
+    if (!pkM) return;
+    const { W, H, cx } = pkM;
+
+    /* A: the sentence */
+    const a = range(p, 0, 0.36);
+    const fi = lerp(0.5, NW - 1, range(a, 0.04, 0.9));
+    const i0 = Math.floor(fi), i1 = Math.min(NW - 1, i0 + 1);
+    const fx = fi < 1 ? lerp(pkM.c01, cx[1], (fi - 0.5) * 2) : lerp(cx[i0], cx[i1], fi - i0);
+    const s = lerp(narrow() ? 1.7 : 2.3, 1, easeInOut(range(a, 0, 0.16)));
+    const tx = lerp(0.5, 0.6, range(a, 0, 0.3)) * W - fx * s - pkM.x0;
+    const out = easeInOut(range(p, 0.33, 0.41));
+    pkTrack.style.transform = `translate3d(${tx.toFixed(1)}px, ${(-out * 6).toFixed(2)}vh, 0) scale(${(s * (1 + out * 0.25)).toFixed(4)})`;
+    pkLine.style.opacity = String(1 - out);
+    pkWs.forEach((el, k) => {
+      const rev = k < 2 ? 1 : easeOut(range(a, pkAt(k) - 0.07, pkAt(k) - 0.01));
+      const past = range(fi - k, 3.5, 6.5);
+      el.style.opacity = (rev * (1 - past * (pkToks[k].k ? 0.5 : 0.72))).toFixed(3);
+      el.style.transform = rev < 1 ? `translateY(${((1 - rev) * 0.35).toFixed(3)}em)` : "";
+    });
+
+    /* B: the aurora and "Digital customers" */
+    const aur = range(p, 0.32, 0.41) * (1 - range(p, 0.6, 0.68));
+    const b = range(p, 0.34, 0.66);
+    pkAur.style.opacity = aur.toFixed(3);
+    pkAur.style.transform = aur > 0 ? `translate3d(${((0.5 - b) * 8).toFixed(2)}%, ${((b - 0.5) * 5).toFixed(2)}%, 0) rotate(${(b * 14).toFixed(2)}deg) scale(${(1 + b * 0.18).toFixed(3)})` : "";
+    pkEye.style.color = aur > 0.5 ? "var(--surfaceStaticWhite)" : "";
+    const zoom = easeInOut(range(p, 0.56, 0.645));
+    pkBig.style.opacity = (range(p, 0.36, 0.42) * (1 - zoom)).toFixed(3);
+    pkBig.style.transform = `scale(${lerp(1, 3.4, zoom).toFixed(4)})`;
+    pkBigWs.forEach((el, i) => {
+      const e = easeOut(range(p, 0.36 + i * 0.025, 0.47 + i * 0.025)), dir = i ? -1 : 1;
+      const drift = (range(p, 0.42, 0.6) - 0.5) * 8 * dir;
+      el.style.transform = `translate3d(${(lerp(22 * dir, 0, e) + drift).toFixed(2)}%, 0, 0) scale(${lerp(1.4, 1, e).toFixed(4)})`;
+    });
+
+    /* C: the pill over the rings */
+    const cIn = easeOut(range(p, 0.6, 0.68));
+    const end = easeInOut(range(p, 0.88, 0.97));
+    pkC.style.opacity = cIn.toFixed(3);
+    pkC.style.transform = `scale(${(lerp(0.82, 1, cIn) * (1 + end * 0.12)).toFixed(4)})`;
+    const q = range(p, 0.66, 0.9) * (NP - 1), st = Math.min(NP - 1, Math.floor(q));
+    const pos = st + easeInOut(range(q - st, 0.5, 1));
+    const j0 = Math.floor(pos), j1 = Math.min(NP - 1, j0 + 1);
+    pkPill.style.width = `${lerp(pkM.pw[j0], pkM.pw[j1], pos - j0).toFixed(1)}px`;
+    pkPills.forEach((el, j) => {
+      const d = j - pos;
+      el.style.opacity = (1 - Math.min(1, Math.abs(d))).toFixed(3);
+      el.style.transform = `translate(-50%, calc(-50% + ${(d * 110).toFixed(1)}%))`;
+    });
+    const rOn = range(p, 0.58, 0.68);
+    pkRingBox.style.opacity = rOn.toFixed(3);
+    if (rOn > 0) {
+      const z = range(p, 0.58, 1) * 3.2, reach = Math.max(W, H) * 1.5;
+      pkRings.forEach((el, i) => {
+        const u = (((i / RINGS + z / RINGS) % 1) + 1) % 1, g = Math.pow(u, 1.7) * reach;
+        el.style.width = `${(pkM.cW + 48 + g * (W / Math.max(W, H))).toFixed(1)}px`;
+        el.style.height = `${(pkM.cH + 40 + g * (H / Math.max(W, H))).toFixed(1)}px`;
+        el.style.opacity = (range(u, 0, 0.12) * (1 - range(u, 0.75, 1))).toFixed(3);
+      });
+    }
+  }
 
   /* ═════════════════ The problem ═════════════════ */
   /* The three ways households lose out: a deck of cards you drag through, like the cards effect in
@@ -717,7 +750,8 @@
     const dv = inView(deck);
     if (dv !== deckOn) { deckOn = dv; playCard(); }
     if (dv) drawDeck();
-    if (inView(stack)) { drawBands(); FLOWS.forEach((f) => { if (inView(f.el)) drawFlow(f, dt); }); }
+    if (!reduced && inView(pk)) drawProblem(secP(pk).p);
+    if (inView(stack)) drawBands();
     SAYS.forEach((sy) => { const v = inView(sy.wrap); if (v !== sy.on) { sy.on = v; playSay(sy); } if (v) drawSay(sy, dt); });
   });
   K.start();

@@ -97,7 +97,7 @@ a { color: inherit; }
   border-radius: 50%; background: radial-gradient(closest-side, rgba(76, 20, 131, 0.26) 0%, rgba(76, 20, 131, 0.12) 55%, rgba(76, 20, 131, 0) 100%);
 }
 /* Hello in Euclid; the letters scatter as the camera flies through (--sc set by the scroll) */
-.core-word { display: flex; justify-content: center; margin-top: -6%; color: var(--surfaceStaticWhite); font-size: min(11vmin, 104px); line-height: 1; letter-spacing: -2px; text-shadow: 0 8px 30px rgba(76, 20, 131, 0.35); }
+.core-word { display: flex; justify-content: center; margin-top: -6%; white-space: nowrap; color: var(--surfaceStaticWhite); font-size: min(8.5vmin, 84px); line-height: 1; letter-spacing: -2px; text-shadow: 0 8px 30px rgba(76, 20, 131, 0.35); }
 .core-word span { display: inline-block; transform: translate(calc(var(--dx) * var(--sc, 0) * 1px), calc(var(--dy) * var(--sc, 0) * 1px)) rotate(calc(var(--rot) * var(--sc, 0) * 1deg)); }
 
 .ticker { position: absolute; left: 0; right: 0; bottom: 3.5vh; color: var(--gNight); overflow: hidden; }
@@ -113,7 +113,7 @@ a { color: inherit; }
   position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(94vw, 1400px); z-index: 2;
   display: flex; flex-direction: column; align-items: center; text-align: center; pointer-events: none; color: var(--gAubergine); opacity: 0;
 }
-.meet-l1 { font-size: clamp(64px, 12vw, 196px); line-height: 0.92; font-weight: var(--typefaceWeightSemibold); letter-spacing: -0.045em; white-space: nowrap; }
+.meet-l1 { font-size: clamp(40px, 9.5vw, 156px); line-height: 0.98; font-weight: var(--typefaceWeightSemibold); letter-spacing: -0.045em; white-space: nowrap; }
 .meet-outline { color: var(--gGrape); }
 .meet-top { position: absolute; left: 4vw; right: 4vw; top: 80px; z-index: 2; display: flex; justify-content: space-between; color: var(--gAubergine); opacity: 0; }
 .meet-side { position: absolute; left: 4vw; bottom: 5vh; z-index: 2; max-width: 420px; color: var(--gAubergine); opacity: 0; }
@@ -284,19 +284,32 @@ a { color: inherit; }
 .band-dark .deck-count { color: var(--gLilac); }
 .band-dark .deck-count b { color: var(--textStaticLight); }
 
-/* Band cards: a looping 3D carousel (after the coverflow reference). The front card faces you; the others
-   turn in toward it and step back. main.js sets each card's transform. */
-.flow { --fcW: clamp(240px, 22vw, 320px); position: relative; margin: 0 -4vw; height: calc(var(--fcW) * 1.25 + 48px); overflow: hidden; touch-action: pan-y; cursor: grab; user-select: none; -webkit-user-select: none; outline: none; }
-.flow:focus-visible { box-shadow: inset 0 0 0 3px var(--gGrape); border-radius: var(--radius5xl, 24px); }
-.flow.is-drag { cursor: grabbing; }
-.flow-track { list-style: none; margin: 0; padding: 0; position: absolute; inset: 0; perspective: 1400px; }
+/* Band cards: a grid of hover-reveal cards (after the hover reveal cards on 21st.dev). Hover or tab to a card:
+   it steps forward, and the others step back, fade and soften. On tablets and phones they scroll sideways. */
+.rcards {
+  list-style: none; margin: 8px auto 0; padding: 0; width: 100%; max-width: 1320px;
+  display: grid; grid-template-columns: repeat(var(--cols, 4), minmax(0, 1fr)); gap: 16px;
+}
+.rcards[data-cols="2"] { max-width: 760px; }
 .fcard {
-  position: absolute; left: 50%; top: 24px; width: var(--fcW); height: calc(var(--fcW) * 1.25); margin-left: calc(var(--fcW) / -2);
+  position: relative; height: clamp(300px, 40vh, 380px); outline: none;
   display: flex; flex-direction: column; overflow: hidden; border-radius: var(--radius5xl, 24px);
+  transition: transform 500ms var(--easeInOut), opacity 500ms var(--easeInOut), filter 500ms var(--easeInOut), box-shadow var(--durSmall) var(--easeOut);
   background: radial-gradient(90% 55% at 50% 30%, rgba(255, 255, 255, 0.95) 0%, rgba(255, 255, 255, 0) 100%), linear-gradient(180deg, var(--gMist) 0%, var(--gLav) 50%, var(--gLilac) 100%);
   color: var(--v2Ink); border: 1px solid rgba(255, 255, 255, 0.7);
-  box-shadow: 0 24px 48px rgba(34, 4, 66, 0.18), 0 2px 6px rgba(34, 4, 66, 0.08); will-change: transform;
+  box-shadow: 0 16px 36px rgba(34, 4, 66, 0.14), 0 2px 6px rgba(34, 4, 66, 0.08);
 }
+.fcard:focus-visible { box-shadow: 0 0 0 2px var(--surfaceStaticWhite), 0 0 0 4px var(--gGrape), 0 16px 36px rgba(34, 4, 66, 0.14); border-radius: var(--radius5xl, 24px); }
+/* Keyboard: the focused card steps forward and the others step back */
+.rcards:has(.fcard:focus-within) .fcard:not(:focus-within) { transform: scale(0.97); opacity: 0.6; filter: blur(2px); }
+.rcards .fcard:focus-within { transform: scale(1.05); z-index: 1; }
+@media (hover: hover) {
+  .rcards:hover .fcard { transform: scale(0.97); opacity: 0.6; filter: blur(2px); }
+  .rcards .fcard:hover { transform: scale(1.05); opacity: 1; filter: none; z-index: 1; }
+}
+/* Act: the list must stay readable while you move the budget slider, so the other card only steps back */
+.rcards-soft:has(.fcard:focus-within) .fcard:not(:focus-within) { opacity: 1; filter: none; }
+@media (hover: hover) { .rcards-soft:hover .fcard { opacity: 1; filter: none; } }
 .fc-art { flex: 1 1 auto; min-height: 0; display: flex; align-items: center; justify-content: center; padding: 16px 16px 0; } /* the card's own gradient shows through: no split between picture and words */
 .fc-art img, .try-art img { height: 100%; width: auto; max-width: 100%; aspect-ratio: 1; object-fit: contain; filter: drop-shadow(0 14px 18px rgba(76, 20, 131, 0.25)); pointer-events: none; }
 .fc-text { flex: none; display: flex; flex-direction: column; gap: 6px; padding: 18px 20px 22px; }
@@ -307,7 +320,6 @@ a { color: inherit; }
 .fc-try .try { gap: 6px; }
 .try-art { flex: 1 1 auto; min-height: 0; display: flex; justify-content: center; }
 .fc-fit .fit-list { grid-template-columns: 1fr; gap: 2px; }
-.deck-ctrl.flow-ctrl { margin-top: -8px; }
 .fit-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 4px 16px; }
 .fit { display: flex; align-items: center; gap: 8px; min-height: 28px; opacity: 0.5; transition: opacity var(--durMedium) var(--easeOut); }
 .fit i { flex: none; width: 14px; height: 14px; border-radius: 50%; border: 2px solid var(--v2Ink); transition: background-color var(--durSmall) var(--easeOut); }
@@ -424,6 +436,64 @@ a { color: inherit; }
 .problem-head { max-width: 900px; gap: 16px; }
 .problem-line { color: var(--gNight); }
 .problem-line b { font-weight: inherit; color: var(--gGrape); }
+
+/* The problem as a scroll-driven sequence (after a kinetic type reference), drawn by drawProblem() in main.js.
+   It pins for three screens: the sentence pans past word by word, "Digital customers" fills a vivid aurora,
+   then a white pill finishes the line over rings that open like a tunnel. With reduced motion the plain heading shows. */
+.pk { display: none; position: relative; height: 400vh; height: 400svh; margin: 0 -4vw; }
+@media (prefers-reduced-motion: no-preference) {
+  .problem { padding-top: 0; }
+  .problem-head { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .pk { display: block; }
+}
+.pk-pin { display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); place-items: center; isolation: isolate; }
+.pk-pin > * { grid-area: 1 / 1; }
+.pk-glow {
+  position: absolute; inset: 0; z-index: -3; pointer-events: none;
+  background: radial-gradient(60% 46% at 50% 108%, rgba(255, 107, 166, 0.26) 0%, rgba(196, 138, 240, 0.22) 45%, rgba(196, 138, 240, 0) 100%);
+}
+/* Soft, wide radial blends rather than a CSS blur, so it stays cheap while it moves */
+.pk-aurora {
+  position: absolute; inset: -20%; z-index: -2; opacity: 0; pointer-events: none; will-change: transform, opacity;
+  background:
+    radial-gradient(38% 44% at 32% 40%, var(--octoDeepPurple) 0%, rgba(90, 27, 190, 0) 100%),
+    radial-gradient(34% 40% at 70% 34%, var(--octoPink) 0%, rgba(255, 107, 166, 0) 100%),
+    radial-gradient(40% 46% at 62% 70%, var(--gViolet) 0%, rgba(176, 102, 239, 0) 100%),
+    radial-gradient(60% 60% at 50% 50%, var(--gGrape) 0%, var(--gPlum) 70%, var(--gAubergine) 100%);
+}
+.pk-rings { position: absolute; inset: 0; z-index: -1; pointer-events: none; contain: strict; }
+.pk-ring {
+  position: absolute; left: 50%; top: 50%; width: 300px; height: 96px; transform: translate(-50%, -50%); border-radius: var(--radiusFull); opacity: 0;
+  border: 1.5px solid rgba(176, 102, 239, 0.32); background: rgba(232, 217, 240, 0.22);
+}
+.pk-eyebrow { place-self: start center; margin-top: max(96px, 13vh); color: var(--gPlum); }
+.pk-line { justify-self: stretch; min-width: 0; text-align: left; }
+.pk-track {
+  display: inline-block; white-space: nowrap; font-size: clamp(34px, 5.6vw, 92px); line-height: 1.1; letter-spacing: -0.02em;
+  color: var(--gNight); transform-origin: 0 50%; will-change: transform;
+}
+.pk-w { display: inline-block; opacity: 0; }
+.pk-key {
+  background: linear-gradient(90deg, var(--octoPink) 0%, var(--gViolet) 55%, var(--octoDeepPurple) 100%);
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+.pk-big {
+  display: flex; flex-direction: column; align-items: center; opacity: 0; will-change: transform, opacity;
+  font-size: clamp(64px, 15vw, 260px); line-height: 0.92; letter-spacing: -0.04em; color: var(--surfaceStaticWhite);
+}
+.pk-big span { display: block; }
+.pk-c {
+  display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 12px 20px; padding: 0 16px; opacity: 0;
+  font-size: clamp(22px, 3vw, 44px); line-height: 1.2;
+}
+.pk-have { color: var(--gNight); font-size: inherit; line-height: inherit; }
+.pk-pill {
+  position: relative; display: inline-block; overflow: hidden; height: 2.04em; min-width: 4em; border-radius: var(--radiusFull); font-size: inherit; line-height: inherit;
+  background: var(--surfaceStaticWhite); color: var(--gGrape); will-change: transform;
+  box-shadow: 0 18px 40px rgba(76, 20, 131, 0.16), 0 2px 6px rgba(76, 20, 131, 0.08), inset 0 0 0 1px rgba(196, 138, 240, 0.4);
+}
+.pk-pill span { position: absolute; left: 50%; top: 50%; white-space: nowrap; transform: translate(-50%, -50%); }
+.pk-pill .pk-last { background: linear-gradient(90deg, var(--octoPink) 0%, var(--gViolet) 55%, var(--octoDeepPurple) 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
 /* The three ways households lose out: a deck of cards, fanned out on both sides, that you drag through */
 .problem { overflow-x: clip; }
 .deck { position: relative; margin: 8vh auto 0; width: min(420px, 82vw); height: clamp(250px, 34vh, 300px); touch-action: pan-y; cursor: grab; user-select: none; -webkit-user-select: none; }
@@ -650,6 +720,10 @@ html.has-cursor, html.has-cursor * { cursor: none; }
   .packs { display: flex; gap: 12px; margin-left: -4vw; margin-right: -4vw; padding: 24px 4vw 28px; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding: 0 4vw; scrollbar-width: none; }
   .packs::-webkit-scrollbar { display: none; }
   .pack { flex: 0 0 min(260px, 72vw); scroll-snap-align: start; }
+  .rcards { display: flex; gap: 12px; max-width: none; width: auto; margin-left: -4vw; margin-right: -4vw; padding: 16px 4vw 24px; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding: 0 4vw; scrollbar-width: none; }
+  .rcards::-webkit-scrollbar { display: none; }
+  .rcards[data-cols="2"] { max-width: none; }
+  .fcard { flex: 0 0 min(280px, 74vw); height: 340px; scroll-snap-align: start; }
 }
 @media (max-width: 599px) {
   .pill-link { display: none; }
@@ -672,7 +746,6 @@ html.has-cursor, html.has-cursor * { cursor: none; }
   .band-meta { margin-left: 0; }
   .band-main { flex-direction: column-reverse; align-items: flex-start; gap: 8px; }
   .band-art { width: 112px; }
-  .flow { --fcW: min(68vw, 260px); margin: 0 -16px; }
   .fit-list { grid-template-columns: 1fr; }
   .card p { font-size: 14px; line-height: 20px; }
   /* On phones the strips stack: closed ones are short bands with the name across */
@@ -697,8 +770,9 @@ html.has-cursor, html.has-cursor * { cursor: none; }
   .gf-tilt { transform: none; }
   .scrub-track, .scrub-input::-webkit-slider-thumb { transition: none; }
   .scrub-input::-moz-range-thumb { transition: none; }
-  .pill, .cursor i, .hud-sound, .hud-play, .deck-btn, .say-pause, .strip, .strip-v, .strip-body, .strip-code, .strip-art, .strip-art video, .strip-img, .strip-scrim, .pack-card, .pack-art { transition: none; }
+  .pill, .cursor i, .hud-sound, .hud-play, .deck-btn, .say-pause, .strip, .strip-v, .strip-body, .strip-code, .strip-art, .strip-art video, .strip-img, .strip-scrim, .pack-card, .pack-art, .fcard { transition: none; }
   .ticker-track { animation: none; }
   .trail-card { animation: none; display: none; }
   .hat-core img.is-pop { animation: none; }
+  .pk { display: none; }
 }
