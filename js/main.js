@@ -1,28 +1,16 @@
-/* Octo v2 — orbit layout. Vanilla JS, one rAF loop, scroll-driven. */
+/* Octo v2 — the home page (index.html): Hello, Meet Octo, the intro video, the problem, what Octo does,
+   how it works and where it goes. Shared parts (cursor, scrolling, footer, pills, clips, loop) are in common.js. */
 (() => {
   "use strict";
-  const D = window.OCTO, V2 = D.v2;
-  /* Version 1 only sits beside this one on the local server */
-  if (!/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) document.querySelectorAll("[data-local-only]").forEach((el) => el.remove());
-  const $ = (s, r = document) => r.querySelector(s);
-  const $$ = (s, r = document) => [...r.querySelectorAll(s)];
-  const A = (n) => `assets/${n}.webp`;
-  const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
-  const lerp = (a, b, t) => a + (b - a) * t;
-  const range = (v, a, b) => clamp((v - a) / (b - a));
-  const easeInOut = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
-  const easeOut = (t) => 1 - Math.pow(1 - t, 3);
-  const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const narrow = () => innerWidth < 600;
-  const esc = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;");
+  const K = window.OctoKit, D = K.D, V2 = D.v2;
+  const { $, $$, A, C, CLIP, clamp, lerp, range, easeInOut, easeOut, reduced, narrow, wrapIdx, wrapOff, inView, secP, scrambler, snap } = K;
   let vw = innerWidth, vh = innerHeight;
+  addEventListener("resize", () => { vw = innerWidth; vh = innerHeight; }, { passive: true });
 
   /* A seeded random, so the circles land in the same place every visit */
   let seed = 7;
   const rnd = () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
   const rr = (a, b) => a + rnd() * (b - a);
-
-  const secP = (el) => { const r = el.getBoundingClientRect(); return { r, p: clamp(-r.top / Math.max(1, r.height - vh)) }; };
 
   /* Preload what the scroll swaps in */
   const pre = new Set();
@@ -30,35 +18,6 @@
   V2.builtFrom.forEach(([, , img]) => pre.add(img));
   V2.heroPoses.forEach(([img]) => pre.add(img));
   pre.forEach((n) => { new Image().src = A(n); });
-  const HD = (n) => `assets/char/hd/${n}.webp`; /* sharp 600px stills, cropped close, for the wardrobe ring and its big circle */
-  D.hats.forEach(([img]) => { new Image().src = HD(img); });
-
-  /* Text scramble: letters flicker through random ones of the same kind, then settle */
-  const LOW = "abcdefghijklmnopqrstuvwxyz", UP = LOW.toUpperCase(), DIG = "0123456789";
-  const pick = (s) => s[Math.floor(Math.random() * s.length)];
-  const noise = (ch) => (/[a-z]/.test(ch) ? pick(LOW) : /[A-Z]/.test(ch) ? pick(UP) : /[0-9]/.test(ch) ? pick(DIG) : ch);
-  function scrambler(el, text) {
-    const chars = [...text];
-    let timer = 0;
-    const render = (res) => { el.innerHTML = esc(chars.map((c, i) => (res[i] ? c : noise(c))).join("")).replace(/\n/g, "<br />"); };
-    render(chars.map(() => true));
-    return {
-      chars, render,
-      play(delay = 0) {
-        if (reduced) return;
-        clearInterval(timer);
-        const t0 = performance.now() + delay;
-        const at = chars.map((c, i) => i * 45 + Math.random() * 260);
-        timer = setInterval(() => {
-          const t = performance.now() - t0;
-          if (t < 0) return;
-          const res = at.map((x) => t >= x);
-          render(res);
-          if (res.every(Boolean)) clearInterval(timer);
-        }, 50);
-      },
-    };
-  }
 
   /* ═════════════════ 1 · Hello ═════════════════
      A sphere of circles turns slowly around Octo. Scrolling flies the camera through it:
@@ -111,7 +70,6 @@
      trail of characters that follows the cursor (an image cursor trail, like skiper18). */
   const meet = $(".meet"), meetTiles = $(".meet-tiles"), meetTrail = $(".meet-trail");
   const meetTop = $(".meet-top"), meetSide = $(".meet-side"), meetHint = $(".meet-hint");
-  const C = (n) => `assets/char/${n}.webp`;
   /* x, y: tile centre as a share of the screen; s: size as a share of the short side; d: parallax depth */
   const TILES = [
     { clip: "octo-moment-camera", still: "m-camera", bg: "#f4edf8", desk: [0.12, 0.27, 0.2], phone: [0.22, 0.25, 0.27], d: 0.6 },
@@ -408,16 +366,14 @@
   }
 
   /* ═════════════════ 3 · What: one changing line ═════════════════
-     "Keeps track of ___" and "Built to ___": every 3 seconds the word rolls to the next one and Octo
+     "Keeps track of ___": every 3 seconds the word rolls to the next one and Octo
      changes costume to match. It loops, runs only while on screen, and has a pause button. */
   const SAY_HOLD = 3, SAY_ROLL = 0.8; /* a new word every 3 seconds (the roll is part of that), seconds for the roll */
-  const CLIP = (c) => `assets/char/clips/octo-${c.startsWith("c-") ? "costume" : "moment"}-${c.slice(2)}.webm`;
   const TRACK_CHARS = {
     "Health insurance": "c-health-claims", "Car insurance": "c-car-insurance", "Life insurance": "c-life-insurance",
     "Property tax": "m-explore", PUCC: "c-mechanic", FASTag: "c-roadside-assistance", "Health checkup": "c-doctor-health",
     "Rent agreement": "c-claims-advisor",
   };
-  const JOB_CHARS = { Advise: "c-policy-advisor", Act: "m-work", Advocate: "c-chat-support", Remember: "m-idea" };
   function makeSay(key, items) {
     const wrap = $(`[data-say=${key}]`);
     $(`[data-say-list=${key}]`).innerHTML = items.map((it) => `<li>${it.word}${it.note ? `: ${it.note}` : ""}</li>`).join("");
@@ -444,15 +400,12 @@
   }
   const SAYS = [
     makeSay("track", D.yearly.map((w) => ({ word: w, char: TRACK_CHARS[w] || "m-idea" }))),
-    makeSay("built", D.jobs4.map(([, w, note]) => ({ word: w, char: JOB_CHARS[w] || "m-idea", note }))),
   ];
   if (document.fonts) document.fonts.ready.then(() => SAYS.forEach((s) => s.measure()));
   addEventListener("resize", () => SAYS.forEach((s) => s.measure()), { passive: true });
   const playSay = (s) => s.vids.forEach((v, i) => {
     if (s.on && i === s.cur && !reduced) { const pr = v.play(); if (pr) pr.catch(() => {}); } else v.pause();
   });
-  const wrapIdx = (n, v) => ((v % n) + n) % n;
-  const wrapOff = (n, v) => { let o = wrapIdx(n, v); if (o > n / 2) o -= n; return o; };
   function drawSay(s, dt) {
     /* Hold, then roll to the next word; after the last one it comes round to the first */
     if (!s.paused && document.visibilityState === "visible") s.clock += dt;
@@ -565,7 +518,7 @@
   stack.innerHTML = BANDS.map((b, i) => `<article class="band band-${i} band-${b.tone}" id="${b.id}" aria-labelledby="${b.id}-t">
       <header class="band-head">
         <span class="band-num acko-text-display-2xl" aria-hidden="true">0${i + 1}</span>
-        <h3 class="band-word acko-text-display-2xl" id="${b.id}-t"><span class="sr-only">${b.word}</span><span class="band-vis" aria-hidden="true"></span></h3>
+        <h3 class="band-word acko-text-display-2xl" id="${b.id}-t"><span class="sr-only">Built to ${b.word}</span><span class="band-lead" aria-hidden="true">Built to</span> <span class="band-vis" aria-hidden="true"></span></h3>
         <span class="band-meta acko-text-label-md-medium">${b.meta}</span>
       </header>
       <div class="band-main">
@@ -757,304 +710,28 @@
   /* ═════════════════ Where this goes ═════════════════ */
   /* The three stages are glass folders, built in js/folders.js */
 
-  /* ═════════════════ 5 · Different ═════════════════ */
-  const land = Object.fromEntries(D.landscape.map(([a, , acc, price]) => [a, { acc, price }]));
-  /* The four launches and Octo as strips (like the hover expand in Skiper UI's skiper52). One is open;
-     hovering, tapping or tabbing to another opens it instead. Octo's strip starts open. */
-  const AGENT_IMG = { "Grok Bot": "grok", Muse: "muse", Cue: "cue", Dots: "dots" };
-  /* Where to frame each image when it is cropped: Muse's face sits high, the Dots characters sit low */
-  const AGENT_POS = { grok: "50% 50%", muse: "50% 32%", cue: "50% 50%", dots: "50% 92%" };
-  /* Octo's strip: insurance Octos take turns, one every few seconds, while it is open */
-  const OCTO_INS = [["c-health-claims", "Health insurance"], ["c-car-insurance", "Car insurance"], ["c-life-insurance", "Life insurance"],
-    ["c-policy-advisor", "Policy advice"], ["c-claims-advisor", "Claims"]];
-  const OCTO_HOLD = 3000;
-  const STRIPS = D.timeline.map(([d, a, m, what]) => ({ date: `${d} 2026`, name: a, maker: m, what, img: AGENT_IMG[a], ...land[a] }))
-    .concat([{ date: "ACKATHON 2026", name: "Octo", maker: "ACKO", what: "Your personal insurance agent, for your household's policies and yearly bills.", ...land.Octo, octo: true }]);
-  $(".strips").innerHTML = STRIPS.map((x, i) => `<li class="strip ${x.octo ? "strip-octo" : `strip-${i}`}">
-      <button type="button" class="strip-btn" aria-expanded="false">
-        ${x.img ? `<img class="strip-img" src="assets/agents/${x.img}.webp" alt="" loading="lazy" style="--pos: ${AGENT_POS[x.img]}" /><span class="strip-scrim" aria-hidden="true"></span>` : ""}
-        <span class="strip-v" aria-hidden="true">${x.name}</span>
-        ${x.octo ? `<span class="strip-art" aria-hidden="true">${OCTO_INS.map(([c], k) => `<video class="${k ? "" : "is-cur"}" muted loop playsinline preload="none" poster="${C(c)}"><source src="${CLIP(c)}" type="video/webm" /></video>`).join("")}</span>` : ""}
-        <span class="strip-body">
-          <span class="strip-date acko-text-label-md-medium">${x.date}</span>
-          <span class="strip-name">${x.name}</span>
-          <span class="strip-maker acko-text-label-lg-medium">${x.maker}</span>
-          <span class="strip-desc acko-text-body-md-regular">${x.what}</span>
-          <span class="strip-facts acko-text-label-md-medium"><span>${x.acc}</span><span>${x.price}</span></span>
-        </span>
-        <span class="strip-code acko-text-label-sm-medium" aria-hidden="true">${String(i + 1).padStart(2, "0")} / ${String(STRIPS.length).padStart(2, "0")}</span>
-      </button></li>`).join("");
-  const strips = $$(".strip"), octoStrip = $(".strip-octo"), octoVids = $$(".strip-art video");
-  let octoCur = 0;
-  const playOcto = () => {
-    const on = octoStrip.classList.contains("is-on") && !reduced;
-    octoVids.forEach((v, k) => {
-      v.classList.toggle("is-cur", k === octoCur);
-      if (on && k === octoCur) { const pr = v.play(); if (pr) pr.catch(() => {}); } else v.pause();
-    });
-  };
-  setInterval(() => {
-    if (reduced || document.visibilityState !== "visible" || !octoStrip.classList.contains("is-on") || !inView(octoStrip)) return;
-    octoCur = (octoCur + 1) % OCTO_INS.length;
-    playOcto();
-  }, OCTO_HOLD);
-  /* The open image fills the space above the details, so measure how tall the details are */
-  const measureStrips = () => strips.forEach((el) => el.style.setProperty("--bodyH", `${$(".strip-body", el).offsetHeight}px`));
-  measureStrips();
-  if (document.fonts) document.fonts.ready.then(measureStrips);
-  addEventListener("resize", measureStrips, { passive: true });
-  const openStrip = (i) => {
-    strips.forEach((el, k) => {
-      el.classList.toggle("is-on", k === i);
-      $(".strip-btn", el).setAttribute("aria-expanded", String(k === i));
-    });
-    playOcto();
-  };
-  strips.forEach((el, i) => {
-    const b = $(".strip-btn", el);
-    b.addEventListener("click", () => openStrip(i));
-    b.addEventListener("focus", () => openStrip(i));
-    el.addEventListener("pointerenter", (e) => { if (e.pointerType === "mouse") openStrip(i); });
-  });
-  openStrip(strips.length - 1);
-  $("[data-fine-rings]").textContent = `${D.timelineNote.replace(".", "")}. ${D.landscapeNote} Agent images belong to their makers.`;
-  /* Picture cards: a 3D icon for each point (a home, a shield with a tick, a folder with a calendar,
-     a speech bubble with a checklist, a phone with the app). Rendered on white; the card blends the white away. */
-  const PACK_ICONS = { Focus: "focus", Control: "control", Memory: "memory", Interface: "interface", Access: "access" };
-  $(".packs").innerHTML = D.compare.map(([k2, other, us], i) => `<li class="pack pack-${i}">
-      <div class="pack-card" tabindex="0">
-        <span class="pack-pic"><img class="pack-art" src="assets/icons/${PACK_ICONS[k2] || "focus"}.webp" alt="" width="560" height="560" loading="lazy" /></span>
-        <span class="pack-num acko-text-label-sm-medium" aria-hidden="true">0${i + 1}</span>
-        <span class="pack-text">
-          <span class="pack-key acko-text-label-md-medium">${k2}</span>
-          <span class="pack-us acko-text-heading-lg">${us}</span>
-          <s class="pack-other acko-text-label-sm-medium"><span class="sr-only">Other agents: </span>${other}</s>
-        </span>
-      </div></li>`).join("");
-  $("[data-fine-packs]").textContent = D.compareNote;
-
-  /* ═════════════════ 6 · Hats ring ═════════════════ */
-  const hatSec = $("#hats"), ringEl = $(".ring"), hatImg = $("[data-hat-img]"), hatName = $("[data-hat-name]");
-  const hatCat = $("[data-hat-cat]"), hatN = $("[data-hat-n]");
-  const N = D.hats.length;
-  $("[data-hat-total]").textContent = String(N);
-  hatSec.style.height = `${100 + N * 22}vh`;
-  const hatBtns = D.hats.map(([img, name], i) => {
-    const b = document.createElement("button");
-    b.type = "button"; b.className = "ring-hat"; b.setAttribute("role", "listitem");
-    b.setAttribute("aria-label", `Octo dressed as ${name.toLowerCase()}`);
-    b.innerHTML = `<img src="${HD(img)}" alt="" loading="lazy" />`;
-    b.addEventListener("click", () => {
-      const top = hatSec.offsetTop + (i / (N - 1)) * (hatSec.offsetHeight - vh);
-      scrollTo({ top, behavior: reduced ? "auto" : "smooth" });
-    });
-    ringEl.appendChild(b);
-    return b;
-  });
-  let curHat = -1, ringRot = 0;
-  function drawHats(p) {
-    const M = Math.min(vw, vh), R = M * (narrow() ? 0.36 : 0.31);
-    const target = p * (N - 1);
-    ringRot = reduced ? target : lerp(ringRot, target, 0.18);
-    hatBtns.forEach((b, i) => {
-      const a = ((i - ringRot) / N) * Math.PI * 2 - Math.PI / 2;
-      const d = Math.abs(i - ringRot);
-      const s = d < 0.5 ? 1.25 : 1;
-      b.style.transform = `translate(${(Math.cos(a) * R).toFixed(1)}px, ${(Math.sin(a) * R).toFixed(1)}px) translate(-50%, -50%) scale(${s})`;
-      b.classList.toggle("is-on", d < 0.5);
-    });
-    const cur = clamp(Math.round(ringRot), 0, N - 1);
-    if (cur !== curHat) {
-      curHat = cur;
-      const [img, name, cat] = D.hats[cur];
-      hatImg.src = HD(img); hatImg.alt = `Octo dressed as ${name.toLowerCase()}`;
-      hatName.textContent = name; hatCat.textContent = cat;
-      hatN.textContent = String(cur + 1).padStart(2, "0");
-      if (!reduced) { hatImg.classList.remove("is-pop"); void hatImg.offsetWidth; hatImg.classList.add("is-pop"); }
-    }
-  }
-
-  /* ═════════════════ 7 · Footer: Octos fall where you move ═════════════════ */
-  const foot = $(".foot"), fall = document.createElement("div");
-  fall.className = "foot-fall"; fall.setAttribute("aria-hidden", "true");
-  foot.appendChild(fall);
-  /* The sharp, close-cropped stills: every wardrobe outfit plus a few happy moments */
-  const DROP_POSES = D.hats.map(([img]) => img).concat(["m-hug", "m-play", "m-gift", "m-idea", "m-camera", "m-peek"]);
-  const drops = [];
-  let lastDrop = null;
-  function spawnDrop(x, y, push) {
-    if (reduced) return;
-    if (drops.length >= 48) drops.shift().el.remove();
-    const el = document.createElement("img");
-    el.src = HD(DROP_POSES[Math.floor(Math.random() * DROP_POSES.length)]); el.alt = ""; el.className = "drop";
-    const size = 64 + Math.random() * 56;
-    el.style.width = el.style.height = `${size.toFixed(0)}px`;
-    fall.appendChild(el);
-    drops.push({ el, x, y, size, vx: push * 0.3 + (Math.random() - 0.5) * 280, vy: -(180 + Math.random() * 340),
-      rx: 0, ry: 0, rz: Math.random() * 40 - 20, vrx: (Math.random() - 0.5) * 700, vry: (Math.random() - 0.5) * 900, vrz: (Math.random() - 0.5) * 260 });
-  }
-  foot.addEventListener("pointermove", (e) => {
-    const r = foot.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
-    if (!lastDrop) { lastDrop = { x, y }; return; }
-    const d = Math.hypot(x - lastDrop.x, y - lastDrop.y);
-    if (d > 48) { spawnDrop(x, y, (x - lastDrop.x) * 6); lastDrop = { x, y }; }
-  });
-  foot.addEventListener("pointerleave", () => { lastDrop = null; });
-  foot.addEventListener("pointerdown", (e) => {
-    const r = foot.getBoundingClientRect();
-    for (let i = 0; i < 4; i++) spawnDrop(e.clientX - r.left, e.clientY - r.top, 0);
-  });
-  function drawDrops(dt) {
-    if (!drops.length) return;
-    const H = foot.offsetHeight;
-    for (let i = drops.length - 1; i >= 0; i--) {
-      const o = drops[i];
-      o.vy += 2100 * dt; o.x += o.vx * dt; o.y += o.vy * dt;
-      o.rx += o.vrx * dt; o.ry += o.vry * dt; o.rz += o.vrz * dt;
-      if (o.y - o.size > H) { o.el.remove(); drops.splice(i, 1); continue; }
-      o.el.style.transform = `translate3d(${(o.x - o.size / 2).toFixed(1)}px, ${(o.y - o.size / 2).toFixed(1)}px, 0) perspective(500px) rotateX(${o.rx.toFixed(1)}deg) rotateY(${o.ry.toFixed(1)}deg) rotateZ(${o.rz.toFixed(1)}deg)`;
-    }
-  }
-
-  /* ═════════════════ Cursor: a small round dot that grows over links ═════════════════ */
-  const fine = matchMedia("(hover: hover) and (pointer: fine)").matches;
-  if (fine) {
-    const cur = document.createElement("div");
-    cur.className = "cursor"; cur.setAttribute("aria-hidden", "true"); cur.innerHTML = "<i></i>";
-    document.body.appendChild(cur);
-    document.documentElement.classList.add("has-cursor");
-    addEventListener("pointermove", (e) => {
-      cur.style.transform = `translate3d(${e.clientX}px, ${e.clientY}px, 0)`;
-      cur.classList.add("is-on");
-      cur.classList.toggle("is-link", !!e.target.closest("a, button, input, label"));
-    }, { passive: true });
-    document.addEventListener("pointerleave", () => cur.classList.remove("is-on"));
-  }
-
-  /* ═════════════════ Smooth wheel scrolling ═════════════════
-     Wheel input eases toward its target, which keeps the scroll-driven scenes fluid.
-     Keyboard, touch and links scroll natively. */
-  const glide = { on: fine && !reduced, target: 0, cur: 0, active: false };
-  if (glide.on) {
-    addEventListener("wheel", (e) => {
-      if (e.ctrlKey || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
-      e.preventDefault();
-      const now = performance.now();
-      if (swallow(now)) return;
-      if (!glide.active && snapStep(Math.sign(e.deltaY))) return;
-      if (!glide.active) glide.target = glide.cur = scrollY;
-      const dy = e.deltaMode === 1 ? e.deltaY * 16 : e.deltaMode === 2 ? e.deltaY * vh : e.deltaY;
-      const before = glide.target, last = snapPoints().at(-1);
-      glide.target = clamp(glide.target + dy, 0, document.documentElement.scrollHeight - vh);
-      /* Scrolling back up stops at the top of The problem first; from there each scroll is one screen again */
-      if (!reduced && before > last + 2 && glide.target < last) { glide.target = last; snap.lockUntil = now + 200; }
-      glide.active = true;
-    }, { passive: false });
-    const stop = () => { glide.active = false; };
-    addEventListener("keydown", stop);
-    addEventListener("pointerdown", stop);
-    document.addEventListener("click", (e) => { if (e.target.closest("a[href^='#'], .ring-hat")) stop(); });
-  }
   /* ═════════════════ Snaps at the top ═════════════════
      One scroll, swipe or key press moves a whole screen: Hello → Meet Octo → the intro video → The problem
-     (the video closes back into a circle on the way).
-     The move is a timed glide, so each scene still plays through on the way. Past the video, scrolling is free. */
-  const snap = { tween: null, lockUntil: 0 };
-  /* Sine in-out: soft start and stop, and a peak speed half that of the cubic curve */
-  const easeSnap = (k) => -(Math.cos(Math.PI * k) - 1) / 2;
+     (the video closes back into a circle on the way). Past the video, scrolling is free. Run by common.js. */
   const docTop = (el) => el.getBoundingClientRect().top + scrollY;
-  const snapPoints = () => [
+  K.snapPoints = () => [
     0,
     Math.round(docTop(hello) + 0.78 * (hello.offsetHeight - vh)), /* Meet Octo, fully built */
     Math.round(docTop(intro) + 0.38 * (intro.offsetHeight - vh)), /* the video frame, fully open */
-    Math.round(docTop($("#problem"))), /* the next section, with the video scrolled away */
+    Math.round(docTop(problemSec)), /* the next section, with the video scrolled away */
   ];
-  const snapTo = (y) => {
-    const from = scrollY;
-    snap.tween = { from, to: y, t0: performance.now(), dur: clamp((Math.abs(y - from) / vh) * 560, 900, 1400) };
-    glide.active = false;
-  };
-  /* Moves one screen in that direction if we're in the top screens; false when scrolling should be free */
-  const snapStep = (dir) => {
-    if (reduced) return false;
-    const P = snapPoints(), last = P[P.length - 1], y = scrollY;
-    if (dir > 0 && y < last - 2) { snapTo(P.find((p) => p > y + 2)); return true; }
-    if (dir < 0 && y > 2 && y <= last + 2) { snapTo([...P].reverse().find((p) => p < y - 2)); return true; }
-    return false;
-  };
-  /* Swallow the rest of one gesture (a trackpad keeps sending scroll for a moment after the swipe) */
-  const swallow = (now) => {
-    if (snap.tween || now < snap.lockUntil) { snap.lockUntil = Math.max(snap.lockUntil, now + 200); return true; }
-    return false;
-  };
-  if (!reduced) {
-    if (!glide.on) {
-      /* Touch: a swipe in the top screens moves one screen */
-      let ty = null;
-      addEventListener("touchstart", (e) => { ty = e.touches.length === 1 ? e.touches[0].clientY : null; }, { passive: true });
-      addEventListener("touchmove", (e) => {
-        if (ty === null) return;
-        const dy = ty - e.touches[0].clientY, last = snapPoints().at(-1);
-        const inTop = snap.tween || (dy > 0 ? scrollY < last - 2 : scrollY > 2 && scrollY <= last + 2);
-        if (!inTop) return;
-        e.preventDefault();
-        if (!snap.tween && Math.abs(dy) > 24) { snapStep(Math.sign(dy)); ty = null; }
-      }, { passive: false });
-      addEventListener("touchend", () => { ty = null; }, { passive: true });
-    }
-    addEventListener("keydown", (e) => {
-      const el = e.target instanceof Element ? e.target : document.body;
-      if (e.altKey || e.ctrlKey || e.metaKey || el.closest("input, textarea, select, [contenteditable]")) return;
-      const k = e.key;
-      if (k === " " && el.closest("button, a, [tabindex]")) return;
-      const dir = k === "ArrowDown" || k === "PageDown" || (k === " " && !e.shiftKey) ? 1 : k === "ArrowUp" || k === "PageUp" || (k === " " && e.shiftKey) ? -1 : 0;
-      if (!dir) return;
-      if (snap.tween) { e.preventDefault(); return; }
-      if (snapStep(dir)) e.preventDefault();
-    });
-  }
-  function drawSnap(t) {
-    const tw = snap.tween;
-    if (!tw) return;
-    const k = clamp((t - tw.t0) / tw.dur);
-    scrollTo(0, lerp(tw.from, tw.to, easeSnap(k)));
-    if (k >= 1) { snap.tween = null; snap.lockUntil = Math.max(snap.lockUntil, t + 200); glide.target = glide.cur = tw.to; }
-  }
-  function drawGlide() {
-    if (!glide.active) return;
-    glide.cur = lerp(glide.cur, glide.target, 0.11);
-    if (Math.abs(glide.target - glide.cur) < 0.5) { glide.cur = glide.target; glide.active = false; }
-    scrollTo(0, glide.cur);
-  }
 
-  /* ═════════════════ Reveal on view ═════════════════ */
-  const io = new IntersectionObserver((es) => es.forEach((e) => {
+  /* The figures count up when they come into view, once a snap move has landed */
+  const figIO = new IntersectionObserver((es) => es.forEach((e) => {
     if (!e.isIntersecting) return;
-    e.target.classList.add("is-in"); io.unobserve(e.target);
-    if (e.target.classList.contains("figure")) {
-      const go = () => (snap.tween ? requestAnimationFrame(go) : setTimeout(countUp, 150)); /* wait for a snap move to land */
-      go();
-    }
+    figIO.unobserve(e.target);
+    const go = () => (snap.tween ? requestAnimationFrame(go) : setTimeout(countUp, 150));
+    go();
   }), { rootMargin: "0px 0px -12% 0px" });
-  $$(".word, .ringcard, .pack, .sec-head, .foot, .figure, .gap-line").forEach((el) => io.observe(el));
+  $$(".figure").forEach((el) => figIO.observe(el));
 
-  /* ═════════════════ Pills: active section ═════════════════ */
-  const pills = $$(".pill[data-sec]");
-  const secs = pills.map((p) => document.getElementById(p.dataset.sec));
-  function drawPills() {
-    let on = null;
-    secs.forEach((s) => { const r = s.getBoundingClientRect(); if (r.top <= (s === intro ? 1 : vh * 0.4) && r.bottom > vh * 0.4) on = s.id; /* the intro overlaps the hello, so it counts once pinned */ });
-    pills.forEach((p) => p.classList.toggle("is-on", p.dataset.sec === on));
-  }
-
-  /* ═════════════════ Loop ═════════════════ */
-  addEventListener("resize", () => { vw = innerWidth; vh = innerHeight; }, { passive: true });
-  const inView = (el) => { const r = el.getBoundingClientRect(); return r.bottom > 0 && r.top < vh; };
-  let lastT = 0;
-  function frameLoop(t) {
-    const dt = Math.min(0.05, (t - lastT) / 1000 || 0); lastT = t;
-    drawSnap(t);
-    drawGlide();
+  /* ═════════════════ Each frame ═════════════════ */
+  K.frame((t, dt) => {
     if (inView(hello)) drawHello(secP(hello).p, t); else playTiles(false);
     const ip = secP(intro);
     if (inView(intro) || wantPlay) drawIntro(ip.p, ip.r);
@@ -1063,49 +740,6 @@
     if (dv) drawDeck();
     if (inView(stack)) { drawBands(); FLOWS.forEach((f) => { if (inView(f.el)) drawFlow(f, dt); }); }
     SAYS.forEach((sy) => { const v = inView(sy.wrap); if (v !== sy.on) { sy.on = v; playSay(sy); } if (v) drawSay(sy, dt); });
-    if (inView(hatSec)) drawHats(secP(hatSec).p);
-    drawDrops(dt);
-    drawPills();
-    requestAnimationFrame(frameLoop);
-  }
-  /* The character clips start and end as a plain Octo; the costume or prop is on in the middle.
-     Each clip loops through that middle part only, so the right outfit always shows. */
-  /* Each clip is fetched whole shortly before it scrolls into view, so jumping inside it works
-     even on a simple local server that can't send part of a file. */
-  const clipLoader = new IntersectionObserver((entries) => entries.forEach((e) => {
-    if (!e.isIntersecting) return;
-    const v = e.target, source = v.querySelector("source");
-    clipLoader.unobserve(v);
-    if (!source) return;
-    fetch(source.getAttribute("src")).then((r) => (r.ok ? r.blob() : null)).then((blob) => {
-      if (!blob) return;
-      source.remove();
-      v.src = URL.createObjectURL(blob);
-      v.preload = "auto";
-    }).catch(() => {});
-  }), { rootMargin: "150% 0px" });
-  const CLIP_WIN = (src) => (src.includes("octo-costume-") ? [0.3, 0.63] : [0.14, 0.68]);
-  $$("video").forEach((v) => {
-    const src = (v.querySelector("source") || v).getAttribute("src") || "";
-    if (!/octo-(costume|moment)-/.test(src)) return;
-    const [a, b] = CLIP_WIN(src);
-    v.loop = false;
-    const keep = () => {
-      const d = v.duration;
-      if (!d || !isFinite(d)) return;
-      if (v.ended || v.currentTime < a * d - 0.1 || v.currentTime >= b * d) {
-        v.currentTime = a * d;
-        if (v.ended || (v.paused && v.dataset.want === "1")) { const pr = v.play(); if (pr) pr.catch(() => {}); }
-      }
-    };
-    v.addEventListener("loadedmetadata", keep);
-    v.addEventListener("timeupdate", keep);
-    v.addEventListener("ended", keep);
-    v.addEventListener("play", () => { v.dataset.want = "1"; keep(); });
-    v.addEventListener("pause", () => { if (!v.ended) v.dataset.want = "0"; });
-    if ("requestVideoFrameCallback" in v) { const tick = () => { keep(); v.requestVideoFrameCallback(tick); }; v.requestVideoFrameCallback(tick); }
-    clipLoader.observe(v);
   });
-
-  requestAnimationFrame(frameLoop);
+  K.start();
 })();

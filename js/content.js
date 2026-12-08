@@ -243,3 +243,21 @@ window.OCTO.v2 = {
   /* Where this goes: a household's yearly budgets, in one place */
   budgets: ["Home", "Car", "Health", "Future protection", "Entertainment", "Utility"],
 };
+
+/* ── Octo trivia (trivia.html): why Octo is an octopus ─────────── */
+/* [character still, the number, the fact, more about it, why it fits Octo] */
+window.OCTO.trivia = [
+  ["m-work", "8", "Eight arms", "\"Octopus\" comes from the Greek for \"eight feet\". It can hold, open and move several things at the same time.",
+    "A household has many yearly tasks at once: health, car and life insurance, property tax, PUCC, FASTag. Octo keeps hold of all of them."],
+  ["m-idea", "⅔", "Two-thirds of its neurons are in its arms", "Each arm can touch, taste and act on its own while the brain looks after the whole.",
+    "Octo advises, acts, advocates and remembers in parallel, and still sees your household as one picture."],
+  ["m-hug", "3", "Three hearts", "Two hearts pump blood through the gills and one pumps it around the body.",
+    "Octo is built around a family, not one person: everyone's policies, dates and money in one place."],
+  ["m-cool", "<1s", "Changes colour in under a second", "Special skin cells let an octopus change its colour and even its texture to suit where it is.",
+    "One Octo, many hats: it dresses for the job, from health claims to roadside help."],
+  ["m-explore", "Puzzles", "Opens screw-top jars", "Octopuses solve puzzles, find their way through mazes and remember what worked.",
+    "Octo works through the fiddly parts, like claims, renewals and paperwork, and remembers how it went last year."],
+  ["m-peek", "2,000", "About 2,000 suckers", "A giant Pacific octopus has about 2,000 suckers, and they can taste what they touch.",
+    "Octo reads the fine print of every policy you add, so you don't have to."],
+];
+window.OCTO.triviaNote = "Octopus facts from public natural history sources. Numbers vary by species.";
