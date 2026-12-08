@@ -263,10 +263,13 @@ window.OCTO.trivia = [
 window.OCTO.triviaNote = "Octopus facts from public natural history sources. Numbers vary by species.";
 
 /* The problem, told as a scroll-driven sequence (after a kinetic type reference). Words in [brackets] get the gradient.
-   The pill finishes the sentence "Digital customers have …"; its last line is the point. */
+   line pans past word by word; big fills the aurora, one entry per line; alone comes in word by word over the rings;
+   then octo sits above a white pill that rolls through pills, the three things Octo does.
+   The full text, as one piece, is the section heading in index.html. */
 window.OCTO.problemFx = {
-  line: "A human insurance agent used to [know the family,] [advise them,] [do the paperwork] and [chase the insurer.]",
-  big: ["Digital", "customers"],
-  have: "Digital customers have",
-  pills: ["no one who knows them", "no advice", "no one to chase claims", "nothing like it."],
+  line: "Your [policies,] [vehicle details,] [renewals,] and [bills] are scattered across different places.",
+  big: ["Often in language", "that's hard to understand."],
+  alone: "When you need help, there's [no one you know] who can step in.",
+  octo: "Octo is your personal assistant who does just that:",
+  pills: ["brings your details together", "explains what matters in plain language", "helps you take the next step."],
 };

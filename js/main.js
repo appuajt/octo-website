@@ -1,4 +1,4 @@
-/* Octo v2 — the home page (index.html): Hello, Meet Octo, the intro video, the problem, what Octo does,
+/* Octo v2 — the home page (index.html): Hello, the intro video, the problem, what Octo does,
    how it works and where it goes. Shared parts (cursor, scrolling, footer, pills, clips, loop) are in common.js. */
 (() => {
   "use strict";
@@ -21,8 +21,8 @@
 
   /* ═════════════════ 1 · Hello ═════════════════
      A sphere of circles turns slowly around Octo. Scrolling flies the camera through it:
-     near circles grow, blur and pass behind you, the "Hi, I'm Octo." letters scatter, and four circles
-     are left in a calm frame while the headline scrambles in. */
+     near circles grow, blur and pass behind you and the "Hi, I'm Octo." letters scatter, and the intro video
+     opens as the last of them go by. (Meet Octo, the screen that used to follow, is on the trivia page.) */
   const hello = $("#hello"), cloud = $(".cloud"), core = $(".core"), coreWord = $(".core-word"), ticker = $(".ticker");
   coreWord.innerHTML = [..."Hi, I'm Octo."].map((c) => {
     const ang = Math.random() * Math.PI * 2, dist = 80 + Math.random() * 260;
@@ -65,77 +65,13 @@
       size: rr(0.3, 0.42), blur: -1 });
   });
 
-  /* ── Screen 2 · Meet Octo ──
-     After the fly-through: a grid, Octo's characters as tiles around a big headline, and a
-     trail of characters that follows the cursor (an image cursor trail, like skiper18). */
-  const meet = $(".meet"), meetTiles = $(".meet-tiles"), meetTrail = $(".meet-trail");
-  const meetTop = $(".meet-top"), meetSide = $(".meet-side"), meetHint = $(".meet-hint");
-  /* x, y: tile centre as a share of the screen; s: size as a share of the short side; d: parallax depth */
-  const TILES = [
-    { clip: "octo-moment-camera", still: "m-camera", bg: "#f4edf8", desk: [0.12, 0.27, 0.2], phone: [0.22, 0.25, 0.27], d: 0.6 },
-    { clip: "octo-costume-car-insurance", still: "c-car-insurance", bg: "#dab9f2", desk: [0.4, 0.17, 0.2], phone: [0.76, 0.26, 0.26], d: 1 },
-    { clip: "octo-moment-idea", still: "m-idea", bg: "#ffffff", desk: [0.63, 0.22, 0.2], phone: [0.5, 0.36, 0.2], d: 0.4 },
-    { clip: "octo-costume-doctor-health", still: "c-doctor-health", bg: "#e8d9f0", desk: [0.87, 0.2, 0.2], phone: null, d: 0.8 },
-    { clip: "octo-moment-celebrate", still: "m-celebrate", bg: "#c48af0", desk: [0.22, 0.77, 0.19], phone: [0.24, 0.72, 0.27], d: 0.9 },
-    { clip: "octo-costume-policy-advisor", still: "c-policy-advisor", bg: "#ffffff", desk: [0.47, 0.82, 0.18], phone: null, d: 0.5 },
-    { clip: "octo-moment-travel", still: "m-travel", bg: "#e8d9f0", desk: [0.78, 0.77, 0.2], phone: [0.76, 0.74, 0.27], d: 0.7 },
-  ].map((o, i) => {
-    const el = document.createElement("div");
-    el.className = "tile";
-    el.innerHTML = `<img src="${C(o.still)}" alt="" width="420" height="420" />`;
-    meetTiles.appendChild(el);
-    return { ...o, el, img: $("img", el), anim: `assets/char/tiles/${o.clip}.webp`, delay: i * 0.012 };
-  });
-  /* Each tile is a small looping WebP of the costume part (seven full size videos here held the page at 30fps).
-     They load once the page is up, and show a still until the screen arrives. */
-  addEventListener("load", () => { if (!reduced) setTimeout(() => TILES.forEach((o) => { new Image().src = o.anim; }), 600); });
-  let tilesPlaying = false;
-  const playTiles = (on) => {
-    if (on === tilesPlaying || reduced) return;
-    tilesPlaying = on;
-    TILES.forEach((o) => { o.img.src = on ? o.anim : C(o.still); });
-  };
-
-  /* The headline scrambles in as you scroll; screen readers get the plain text */
-  const lines = $$("[data-scr]", meet).map((el) => {
-    const s = scrambler(el, el.dataset.scr);
-    return { s, rank: s.chars.map(() => Math.random()) };
-  });
-  let lineAt = 0, lineDone = false;
-
-  /* Image cursor trail: a character card drops every so often along the pointer's path,
-     pops in, then shrinks away. At most 8 on screen at once. */
-  const TRAIL = ["m-adventure", "m-camera", "m-care", "m-celebrate", "m-cool", "m-cozy", "m-discover", "m-explore", "m-gift",
-    "m-hug", "m-idea", "m-music", "m-peek", "m-play", "m-rain", "m-sleep", "m-travel", "m-work", "c-bike-insurance",
-    "c-car-insurance", "c-chat-support", "c-claims-advisor", "c-doctor-health", "c-health-claims", "c-life-insurance",
-    "c-mechanic", "c-policy-advisor", "c-roadside-assistance", "c-traveller"];
-  const TRAIL_BG = ["#ffffff", "#f4edf8", "#e8d9f0", "#dab9f2", "#c48af0"];
-  TRAIL.forEach((n) => { new Image().src = C(n); });
-  let trailI = 0, trailLast = null, meetOn = false;
-  meet.addEventListener("pointermove", (e) => {
-    if (!meetOn || reduced) return;
-    const x = e.clientX, y = e.clientY;
-    if (trailLast && Math.hypot(x - trailLast.x, y - trailLast.y) < 70) return;
-    trailLast = { x, y };
-    const card = document.createElement("div");
-    card.className = "trail-card";
-    card.style.left = `${x}px`; card.style.top = `${y}px`;
-    card.style.setProperty("--r", `${(Math.random() * 16 - 8).toFixed(1)}deg`);
-    card.innerHTML = `<img src="${C(TRAIL[trailI % TRAIL.length])}" alt="" />`;
-    trailI += 1;
-    meetTrail.appendChild(card);
-    while (meetTrail.children.length > 8) meetTrail.firstChild.remove();
-    setTimeout(() => card.remove(), 1500);
-  });
-  meet.addEventListener("pointerleave", () => { trailLast = null; });
-
   const mouse = { x: 0, y: 0 }, cam = { x: 0, y: 0 };
   addEventListener("pointermove", (e) => { mouse.x = e.clientX / vw - 0.5; mouse.y = e.clientY / vh - 0.5; }, { passive: true });
 
   function drawHello(p, t) {
     const M = Math.min(vw, vh), F = M * 1.02;
-    if (reduced) p = 1;
-    const camZ = easeInOut(range(p, 0.03, 0.6)) * CAM_END;
+    if (reduced) p = 0; /* with reduced motion the sphere stays still around Octo */
+    const camZ = easeInOut(range(p, 0.03, 1)) * CAM_END; /* the last characters pass as the video circle opens */
     cam.x = lerp(cam.x, mouse.x, 0.05); cam.y = lerp(cam.y, mouse.y, 0.05);
     const cx = vw / 2, cy = vh / 2;
     const th = (reduced ? 0 : t * 0.00012) + cam.x * 0.6, tau = 0.18 + cam.y * 0.35;
@@ -167,36 +103,6 @@
     coreWord.style.setProperty("--sc", easeOut(range(camZ, 0.4, 2.6)).toFixed(3));
     ticker.style.opacity = String(1 - range(p, 0.02, 0.1));
 
-    /* Screen 2: the characters fly out from the centre to their spots */
-    const come = reduced ? 1 : range(p, 0.48, 0.66);
-    meetOn = come > 0.6;
-    meet.style.visibility = come > 0 ? "visible" : "hidden";
-    meet.style.pointerEvents = meetOn ? "auto" : "none";
-    const M2 = Math.min(vw, vh);
-    for (const o of TILES) {
-      const spot = narrow() ? o.phone : o.desk;
-      if (!spot) { o.el.style.display = "none"; continue; }
-      o.el.style.display = "";
-      const k = easeOut(range(come, o.delay * 8, 0.75 + o.delay * 8));
-      const size = spot[2] * M2;
-      const X = lerp(cx, spot[0] * vw, k) - cam.x * 40 * o.d, Y = lerp(cy, spot[1] * vh, k) - cam.y * 30 * o.d;
-      o.el.style.width = o.el.style.height = `${size.toFixed(1)}px`;
-      o.el.style.transform = `translate3d(${(X - size / 2).toFixed(1)}px, ${(Y - size / 2).toFixed(1)}px, 0) scale(${lerp(0.3, 1, k).toFixed(3)}) rotate(${((1 - k) * (o.d - 0.6) * 30).toFixed(1)}deg)`;
-      o.el.style.opacity = String(range(k, 0, 0.3));
-    }
-    playTiles(come > 0.2 && p < 1);
-    /* The headline scrambles in, then the small copy around it */
-    const built = reduced ? 1 : range(p, 0.52, 0.68);
-    if (built < 1) {
-      lineDone = false;
-      if (t - lineAt > 60) { lineAt = t; lines.forEach((l) => l.s.render(l.rank.map((r) => r < built))); }
-    } else if (!lineDone) { lineDone = true; lines.forEach((l) => l.s.render(l.rank.map(() => true))); }
-    $(".meet-title").style.opacity = String(range(come, 0.15, 0.4));
-    const side = reduced ? 1 : easeOut(range(p, 0.64, 0.74));
-    [meetTop, meetSide, meetHint].forEach((el) => {
-      el.style.opacity = String(side);
-      el.style.transform = `translateY(${((1 - side) * 16).toFixed(1)}px)`;
-    });
   }
 
   /* ═════════════════ 2 · Intro video ═════════════════
@@ -552,16 +458,18 @@
   budgetUpdate();
 
   /* ═════════════════ The problem, as a scroll-driven sequence ═════════════════ */
-  /* After a kinetic type reference. Pinned for three screens, in three parts:
-     A (p 0–0.4) the sentence starts large on "A human", shrinks to size and pans past word by word; earlier words fade
-       and the agent's four jobs carry a pink-to-violet gradient.
-     B (0.34–0.66) a vivid aurora fills the screen behind "Digital customers" in huge white type, which slides in,
-       drifts, then rushes past the camera.
-     C (0.6–1) on light again, "Digital customers have" and a white pill that rolls through what they lack and lands on
-       "nothing like it.", over pill-shaped rings that open outward like a tunnel.
+  /* After a kinetic type reference. Pinned for four screens, in four parts:
+     A (p 0–0.33) the first sentence starts large on "Your policies,", shrinks to size and pans past word by word;
+       earlier words fade and the four kinds of detail carry a pink-to-violet gradient.
+     B (0.26–0.56) a vivid aurora fills the screen behind "Often in language that's hard to understand." in big
+       white type, which slides in, drifts, then rushes past the camera.
+     C (0.5–0.71) on light again, "When you need help, there's no one you know who can step in." comes in word by
+       word while pill-shaped rings open outward like a tunnel.
+     D (0.69–1) "Octo is your personal assistant who does just that:" over a white pill that rolls through the three
+       things Octo does and ends on the last in the gradient.
      The words are problemFx in content.js. With reduced motion the whole block is hidden and the plain heading shows. */
   const FX = D.problemFx, pk = $(".pk");
-  const pkLine = $(".pk-line", pk), pkTrack = $(".pk-track", pk), pkBig = $(".pk-big", pk), pkC = $(".pk-c", pk);
+  const pkLine = $(".pk-line", pk), pkTrack = $(".pk-track", pk), pkBig = $(".pk-big", pk), pkC = $(".pk-c", pk), pkAlone = $(".pk-alone", pk);
   const pkPill = $(".pk-pill", pk), pkAur = $(".pk-aurora", pk), pkEye = $(".pk-eyebrow", pk), pkRingBox = $(".pk-rings", pk);
   const pkToks = []; { let key = false;
     FX.line.split(" ").forEach((w) => {
@@ -571,9 +479,13 @@
     }); }
   pkTrack.innerHTML = pkToks.map((o) => `<span class="pk-w${o.k ? " pk-key" : ""}">${esc(o.w)}</span>`).join(" ");
   pkBig.innerHTML = FX.big.map((w) => `<span>${esc(w)}</span>`).join("");
-  $(".pk-have", pk).textContent = FX.have;
+  /* In the lone line a [bracketed] phrase moves as one piece, so its gradient runs straight across it */
+  pkAlone.innerHTML = FX.alone.match(/\[[^\]]+\]|\S+/g)
+    .map((w) => (w.startsWith("[") ? `<span class="pk-aw pk-key">${esc(w.slice(1, -1))}</span>` : `<span class="pk-aw">${esc(w)}</span>`)).join(" ");
+  $(".pk-have", pk).textContent = FX.octo;
   pkPill.innerHTML = FX.pills.map((w, i) => `<span${i === FX.pills.length - 1 ? ` class="pk-last"` : ""}>${esc(w)}</span>`).join("");
-  const pkWs = $$(".pk-w", pkTrack), pkBigWs = $$("span", pkBig), pkPills = $$("span", pkPill), NW = pkWs.length, NP = pkPills.length;
+  const pkWs = $$(".pk-w", pkTrack), pkBigWs = $$("span", pkBig), pkAws = $$(".pk-aw", pkAlone), pkPills = $$("span", pkPill);
+  const NW = pkWs.length, NA = pkAws.length, NP = pkPills.length;
   const RINGS = 8;
   pkRingBox.innerHTML = `<i class="pk-ring"></i>`.repeat(RINGS);
   const pkRings = $$(".pk-ring", pkRingBox);
@@ -585,7 +497,7 @@
     const fs = parseFloat(getComputedStyle(pkPill).fontSize) || 24;
     pkM = {
       W: pk.offsetWidth, H: vh, x0: t0,
-      c01: (pkWs[0].offsetLeft + pkWs[1].offsetLeft + pkWs[1].offsetWidth) / 2 - t0, /* the middle of "A human" */
+      c01: (pkWs[0].offsetLeft + pkWs[1].offsetLeft + pkWs[1].offsetWidth) / 2 - t0, /* the middle of the first two words */
       cx: pkWs.map((w) => w.offsetLeft - t0 + w.offsetWidth / 2),
       pw: pkPills.map((s) => s.offsetWidth + fs * 1.8),
     };
@@ -599,27 +511,28 @@
     };
     pkWs.forEach((el, k) => { if (pkToks[k].k) run.push(el); else paint(); if (pkToks[k].k && /[,.]$/.test(pkToks[k].w)) paint(); });
     paint();
-    /* The rings frame the line at its widest pill */
+    /* The pill is as tall as its tallest line (two rows on a phone), and the rings frame the block at its widest pill */
+    pkPill.style.height = `${(Math.max(...pkPills.map((s) => s.offsetHeight)) + fs * 0.84).toFixed(1)}px`;
     pkPill.style.width = `${Math.max(...pkM.pw)}px`;
     pkM.cW = pkC.offsetWidth; pkM.cH = pkC.offsetHeight;
   };
   addEventListener("resize", () => { pkM = null; }, { passive: true });
   if (document.fonts) document.fonts.ready.then(() => { pkM = null; });
-  /* The word each part of the pan is centred on: "A human" first, then each word in turn */
+  /* The word each part of the pan is centred on: the first two words, then each word in turn */
   const pkAt = (k) => 0.04 + ((k - 0.5) / (NW - 1.5)) * 0.86;
   function drawProblem(p) {
     if (!pkM) pkMeasure();
     if (!pkM) return;
     const { W, H, cx } = pkM;
 
-    /* A: the sentence */
-    const a = range(p, 0, 0.36);
+    /* A: the first sentence */
+    const a = range(p, 0, 0.3);
     const fi = lerp(0.5, NW - 1, range(a, 0.04, 0.9));
     const i0 = Math.floor(fi), i1 = Math.min(NW - 1, i0 + 1);
     const fx = fi < 1 ? lerp(pkM.c01, cx[1], (fi - 0.5) * 2) : lerp(cx[i0], cx[i1], fi - i0);
     const s = lerp(narrow() ? 1.7 : 2.3, 1, easeInOut(range(a, 0, 0.16)));
     const tx = lerp(0.5, 0.6, range(a, 0, 0.3)) * W - fx * s - pkM.x0;
-    const out = easeInOut(range(p, 0.33, 0.41));
+    const out = easeInOut(range(p, 0.27, 0.33));
     pkTrack.style.transform = `translate3d(${tx.toFixed(1)}px, ${(-out * 6).toFixed(2)}vh, 0) scale(${(s * (1 + out * 0.25)).toFixed(4)})`;
     pkLine.style.opacity = String(1 - out);
     pkWs.forEach((el, k) => {
@@ -629,27 +542,37 @@
       el.style.transform = rev < 1 ? `translateY(${((1 - rev) * 0.35).toFixed(3)}em)` : "";
     });
 
-    /* B: the aurora and "Digital customers" */
-    const aur = range(p, 0.32, 0.41) * (1 - range(p, 0.6, 0.68));
-    const b = range(p, 0.34, 0.66);
+    /* B: the aurora and the big white lines */
+    const aur = range(p, 0.26, 0.33) * (1 - range(p, 0.5, 0.56));
+    const b = range(p, 0.28, 0.55);
     pkAur.style.opacity = aur.toFixed(3);
     pkAur.style.transform = aur > 0 ? `translate3d(${((0.5 - b) * 8).toFixed(2)}%, ${((b - 0.5) * 5).toFixed(2)}%, 0) rotate(${(b * 14).toFixed(2)}deg) scale(${(1 + b * 0.18).toFixed(3)})` : "";
     pkEye.style.color = aur > 0.5 ? "var(--surfaceStaticWhite)" : "";
-    const zoom = easeInOut(range(p, 0.56, 0.645));
-    pkBig.style.opacity = (range(p, 0.36, 0.42) * (1 - zoom)).toFixed(3);
+    const zoom = easeInOut(range(p, 0.47, 0.54));
+    pkBig.style.opacity = (range(p, 0.3, 0.35) * (1 - zoom)).toFixed(3);
     pkBig.style.transform = `scale(${lerp(1, 3.4, zoom).toFixed(4)})`;
     pkBigWs.forEach((el, i) => {
-      const e = easeOut(range(p, 0.36 + i * 0.025, 0.47 + i * 0.025)), dir = i ? -1 : 1;
-      const drift = (range(p, 0.42, 0.6) - 0.5) * 8 * dir;
-      el.style.transform = `translate3d(${(lerp(22 * dir, 0, e) + drift).toFixed(2)}%, 0, 0) scale(${lerp(1.4, 1, e).toFixed(4)})`;
+      const e = easeOut(range(p, 0.3 + i * 0.025, 0.39 + i * 0.025)), dir = i ? -1 : 1;
+      const drift = (range(p, 0.36, 0.5) - 0.5) * 6 * dir;
+      el.style.transform = `translate3d(${(lerp(18 * dir, 0, e) + drift).toFixed(2)}%, 0, 0) scale(${lerp(1.3, 1, e).toFixed(4)})`;
     });
 
-    /* C: the pill over the rings */
-    const cIn = easeOut(range(p, 0.6, 0.68));
-    const end = easeInOut(range(p, 0.88, 0.97));
+    /* C: the lone line, word by word */
+    const aOut = easeInOut(range(p, 0.66, 0.71));
+    pkAlone.style.opacity = String(1 - aOut);
+    pkAlone.style.transform = aOut > 0 ? `translate3d(0, ${(-aOut * 5).toFixed(2)}vh, 0) scale(${(1 - aOut * 0.06).toFixed(4)})` : "";
+    pkAws.forEach((el, k) => {
+      const t = 0.54 + (k / NA) * 0.1, rev = easeOut(range(p, t, t + 0.03));
+      el.style.opacity = rev.toFixed(3);
+      el.style.transform = rev < 1 ? `translateY(${((1 - rev) * 0.4).toFixed(3)}em)` : "";
+    });
+
+    /* D: what Octo does, in the pill */
+    const cIn = easeOut(range(p, 0.69, 0.76));
+    const end = easeInOut(range(p, 0.93, 0.99));
     pkC.style.opacity = cIn.toFixed(3);
-    pkC.style.transform = `scale(${(lerp(0.82, 1, cIn) * (1 + end * 0.12)).toFixed(4)})`;
-    const q = range(p, 0.66, 0.9) * (NP - 1), st = Math.min(NP - 1, Math.floor(q));
+    pkC.style.transform = `scale(${(lerp(0.86, 1, cIn) * (1 + end * 0.08)).toFixed(4)})`;
+    const q = range(p, 0.76, 0.93) * (NP - 1), st = Math.min(NP - 1, Math.floor(q));
     const pos = st + easeInOut(range(q - st, 0.5, 1));
     const j0 = Math.floor(pos), j1 = Math.min(NP - 1, j0 + 1);
     pkPill.style.width = `${lerp(pkM.pw[j0], pkM.pw[j1], pos - j0).toFixed(1)}px`;
@@ -658,10 +581,12 @@
       el.style.opacity = (1 - Math.min(1, Math.abs(d))).toFixed(3);
       el.style.transform = `translate(-50%, calc(-50% + ${(d * 110).toFixed(1)}%))`;
     });
-    const rOn = range(p, 0.58, 0.68);
+
+    /* The rings, from the lone line to the end */
+    const rOn = range(p, 0.5, 0.58);
     pkRingBox.style.opacity = rOn.toFixed(3);
     if (rOn > 0) {
-      const z = range(p, 0.58, 1) * 3.2, reach = Math.max(W, H) * 1.5;
+      const z = range(p, 0.5, 1) * 4, reach = Math.max(W, H) * 1.5;
       pkRings.forEach((el, i) => {
         const u = (((i / RINGS + z / RINGS) % 1) + 1) % 1, g = Math.pow(u, 1.7) * reach;
         el.style.width = `${(pkM.cW + 48 + g * (W / Math.max(W, H))).toFixed(1)}px`;
@@ -675,19 +600,18 @@
   /* The three stages are glass folders, built in js/folders.js */
 
   /* ═════════════════ Snaps at the top ═════════════════
-     One scroll, swipe or key press moves a whole screen: Hello → Meet Octo → the intro video → The problem
+     One scroll, swipe or key press moves a whole screen: Hello → the intro video → The problem
      (the video closes back into a circle on the way). Past the video, scrolling is free. Run by common.js. */
   const docTop = (el) => el.getBoundingClientRect().top + scrollY;
   K.snapPoints = () => [
     0,
-    Math.round(docTop(hello) + 0.78 * (hello.offsetHeight - vh)), /* Meet Octo, fully built */
     Math.round(docTop(intro) + 0.38 * (intro.offsetHeight - vh)), /* the video frame, fully open */
     Math.round(docTop(problemSec)), /* the next section, with the video scrolled away */
   ];
 
   /* ═════════════════ Each frame ═════════════════ */
   K.frame((t, dt) => {
-    if (inView(hello)) drawHello(secP(hello).p, t); else playTiles(false);
+    if (inView(hello)) drawHello(secP(hello).p, t);
     const ip = secP(intro);
     if (inView(intro) || wantPlay) drawIntro(ip.p, ip.r);
     if (!reduced && inView(pk)) drawProblem(secP(pk).p);

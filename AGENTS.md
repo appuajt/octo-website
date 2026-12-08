@@ -8,8 +8,8 @@ This is a microsite for **Octo**, a purple octopus character who is the personal
 
 The site has two pages:
 
-- **`index.html`**, the story. In order: Hello ("Hi, I'm Octo."), Intro video, The problem, What Octo does, How it works (four bands, "01 Built to Advise" to "04 Built to Remember"), Where this goes, and the footer.
-- **`trivia.html`**, Octo trivia. In order: Why is Octo an octopus? (six fact cards), How it's different (agent strips), Built around your household (five picture cards), The wardrobe (a ring of hats), and the footer.
+- **`index.html`**, the story. In order: Hello ("Hi, I'm Octo.", a fly-through that opens into the video), Intro video, The problem, What Octo does, How it works (four bands, "01 Built to Advise" to "04 Built to Remember"), Where this goes, and the footer.
+- **`trivia.html`**, Octo trivia. In order: Why is Octo an octopus? (six fact cards), How it's different (agent strips), Meet Octo ("Your personal assistant." with character tiles and a cursor trail), Built around your household (five picture cards), The wardrobe (a ring of hats), and the footer.
 
 It is plain HTML, CSS and JavaScript. There is **no build step, framework or package manager**. Don't add one.
 
@@ -37,7 +37,7 @@ The simple Python server can't send part of a file. That is why the video and cl
 | `js/common.js` | The parts both pages share, exposed as `window.OctoKit`: helpers, cursor, eased wheel scrolling, snapping, reveal-on-view, pill highlighting, falling Octos in the footer, clip loading, and the frame loop |
 | `js/main.js` | Story page behaviour: Hello, intro video (play, pause, sound, timeline), the scroll-driven problem sequence, "Keeps track of" line, bands and carousels, top snap points |
 | `js/folders.js` | Story page: the three glass folders in Where this goes |
-| `js/trivia.js` | Trivia page behaviour: fact cards, agent strips, household cards, ring of hats |
+| `js/trivia.js` | Trivia page behaviour: fact cards, agent strips, Meet Octo (tiles, headline, cursor trail), household cards, ring of hats |
 | `assets/` | Images and clips (see below) |
 
 **Script order matters.** Load `content.js`, then `common.js`, then the page's own script. On the story page, `folders.js` comes last.
@@ -62,7 +62,7 @@ K.start();                                   // call once, after building the pa
 - `assets/char/m-*.webp` and `c-*.webp` are small stills of each Octo moment and costume. Use the `C(name)` helper.
 - `assets/char/hd/` holds sharp 600px stills. Use `HD(name)`.
 - `assets/char/clips/` holds moving clips with see-through backgrounds. Use `CLIP(name)`. Each clip loops only through its middle part.
-- `assets/char/tiles/` holds small looping WebPs for the Meet Octo screen.
+- `assets/char/tiles/` holds small looping WebPs for the Meet Octo screen on the trivia page.
 - `assets/anim-*.webp` are the animated Octos used in the hero and the footer.
 - `assets/icons/` holds the 3D icons on the household cards. They are on a white background, which is blended away with `mix-blend-mode: multiply`.
 - `assets/agents/` holds other companies' agent images, for the trivia strips.
@@ -71,7 +71,7 @@ K.start();                                   // call once, after building the pa
 
 ## Rules to follow
 
-1. **Bump the cache version after every CSS or JS change.** Every `<link>` and `<script>` in both HTML files ends in `?v=20261210r`. Change it in both files, for example to `20261210s`, *after* the edits are made. Otherwise browsers keep showing the old files.
+1. **Bump the cache version after every CSS or JS change.** Every `<link>` and `<script>` in both HTML files ends in `?v=20261210w`. Change it in both files, for example to `20261210x`, *after* the edits are made. Otherwise browsers keep showing the old files.
 2. **Use the ACKO design system:**
    - Use tokens from `css/tokens.css` (`--radius*`, `--shadowXs/M/L`, `--dur*`, `--ease*`, `--text*`, `--surface*`), plus the palette at the top of `v2.css`. Don't add new hard-coded colours unless you have to.
    - Type uses the `acko-text-*` classes, such as `acko-text-display-lg`, `acko-text-heading-2xl`, `acko-text-body-lg-regular` and `acko-text-label-md-medium`.
